@@ -4291,23 +4291,6 @@ JEOLEDSMilliSecDelayBefore& = nDefault&
 End If
 If Left$(lpReturnString$, tValid&) = vbNullString Then valid& = WritePrivateProfileString(lpAppName$, lpKeyName$, Format$(nDefault&), lpFileName$)
 
-lpAppName$ = "Hardware"
-lpKeyName$ = "Use8x30DirectStageInterface"
-nDefault& = False
-tValid& = GetPrivateProfileString(lpAppName$, lpKeyName$, vbNullString, lpReturnString$, nSize&, lpFileName$)
-valid& = GetPrivateProfileInt(lpAppName$, lpKeyName$, nDefault&, lpFileName$)
-If valid& <> 0 Then
-Use8x30DirectStageInterface = True
-Else
-Use8x30DirectStageInterface = False
-End If
-If Use8x30DirectStageInterface And JeolEOSInterfaceType& <> 3 Then
-msg$ = "Use8x30DirectStageInterface keyword value is not valid in " & ProbeWinINIFile$ & " (only applies to JEOL 8230/8530 and iSP100/iHP200F)."
-MsgBox msg$, vbOKOnly + vbExclamation, "InitINIHardware3"
-Use8x30DirectStageInterface = nDefault&
-End If
-If Left$(lpReturnString$, tValid&) = vbNullString Then valid& = WritePrivateProfileString(lpAppName$, lpKeyName$, Format$(nDefault&), lpFileName$)
- 
 ' Delay for JEOL MEC EDS start code (to avoid empty GUID string error when adding a point reservation)
 lpAppName$ = "Hardware"
 lpKeyName$ = "JEOLMECEDSMilliSecDelayStart"
@@ -4322,9 +4305,27 @@ JEOLMECEDSMilliSecDelayStart& = nDefault&
 End If
 If Left$(lpReturnString$, tValid&) = vbNullString Then valid& = WritePrivateProfileString(lpAppName$, lpKeyName$, Format$(nDefault&), lpFileName$)
 
-' JEOL direct stage IP address (JEOL 8230/8530/iSP100/iHP200F only)
+' JEOL 8230/8530 direct TCP/IP stage control (does not apply to JEOL iSP100/iHP200F instruments- use MEC interface instead!)
 lpAppName$ = "Hardware"
-lpKeyName$ = "Stage_IPAddress"   ' for direct stage control (not using EIKS for stage control)
+lpKeyName$ = "Use8x30DirectStageInterface"
+nDefault& = False
+tValid& = GetPrivateProfileString(lpAppName$, lpKeyName$, vbNullString, lpReturnString$, nSize&, lpFileName$)
+valid& = GetPrivateProfileInt(lpAppName$, lpKeyName$, nDefault&, lpFileName$)
+If valid& <> 0 Then
+Use8x30DirectStageInterface = True
+Else
+Use8x30DirectStageInterface = False
+End If
+If Use8x30DirectStageInterface And JeolEOSInterfaceType& <> 3 Then
+msg$ = "Use8x30DirectStageInterface keyword value is not valid in " & ProbeWinINIFile$ & " (only applies to JEOL 8230/8530)."
+MsgBox msg$, vbOKOnly + vbExclamation, "InitINIHardware3"
+Use8x30DirectStageInterface = nDefault&
+End If
+If Left$(lpReturnString$, tValid&) = vbNullString Then valid& = WritePrivateProfileString(lpAppName$, lpKeyName$, Format$(nDefault&), lpFileName$)
+
+' JEOL direct stage IP address (JEOL 8230/8530 instruments only) (does not apply to JEOL iSP100/iHP200F instruments- use MEC interface!)
+lpAppName$ = "Hardware"
+lpKeyName$ = "Stage_IPAddress"   ' for JEOL 8230/8530 direct stage control (not using EIKS for stage control)
 lpDefault$ = "192.168.0.3"
 tValid& = GetPrivateProfileString(lpAppName$, lpKeyName$, vbNullString, lpReturnString2$, nSize&, lpFileName$)   ' check for keyword without default value
 valid& = GetPrivateProfileString(lpAppName$, lpKeyName$, lpDefault$, lpReturnString$, nSize&, lpFileName$)
@@ -4338,10 +4339,10 @@ End If
 lpDefault$ = Stage_IPAddress$
 If Left$(lpReturnString2$, tValid&) = vbNullString Then valid& = WritePrivateProfileString(lpAppName$, lpKeyName$, VbDquote$ & lpDefault$ & VbDquote$ & tcomment$, lpFileName$)
 
-' JEOL direct stage socket interface
+' JEOL direct stage socket interface (JEOL 8230/8530 instruments only) (does not apply to JEOL iSP100/iHP200F instruments- use MEC interface!)
 lpAppName$ = "Hardware"
 lpKeyName$ = "Stage_ServicePort"     ' for direct stage control (not using EIKS for stage control)
-nDefault& = 22700                    ' should be 22700 for JEOL 8230/8530, 49202 for iSP100/iHP200F (not working on iSP100/iHP200F yet!)
+nDefault& = 22700                    ' should be 22700 for JEOL 8230/8530 (49202 for iSP100/iHP200F but cannot implement due to changes in JEOL software/hardware)
 tValid& = GetPrivateProfileString(lpAppName$, lpKeyName$, vbNullString, lpReturnString$, nSize&, lpFileName$)
 valid& = GetPrivateProfileInt(lpAppName$, lpKeyName$, nDefault&, lpFileName$)
 Stage_ServicePort& = valid&
@@ -4350,10 +4351,67 @@ msg$ = "Stage_ServicePort keyword value (TCP/IP interface) is zero in " & ProbeW
 MsgBox msg$, vbOKOnly + vbExclamation, "InitINIHardware3"
 End
 End If
-If Stage_ServicePort& <> 22700 And Stage_ServicePort& <> 49202 Then
-msg$ = "Stage_ServicePort keyword value: " & Format$(Stage_ServicePort&) & " (TCP/IP interface) is not valid in " & ProbeWinINIFile$
+If Stage_ServicePort& <> 22700 Then
+msg$ = "Stage_ServicePort keyword value: " & Format$(Stage_ServicePort&) & " (TCP/IP interface) is not valid in " & ProbeWinINIFile$ & " (only 22700 applies to JEOL 8230/8530)"
 MsgBox msg$, vbOKOnly + vbExclamation, "InitINIHardware3"
 End
+End If
+If Left$(lpReturnString$, tValid&) = vbNullString Then valid& = WritePrivateProfileString(lpAppName$, lpKeyName$, Format$(nDefault&), lpFileName$)
+
+lpAppName$ = "Hardware"
+lpKeyName$ = "Use8x30DirectAutoFocusInterface"
+nDefault& = False
+tValid& = GetPrivateProfileString(lpAppName$, lpKeyName$, vbNullString, lpReturnString$, nSize&, lpFileName$)
+valid& = GetPrivateProfileInt(lpAppName$, lpKeyName$, nDefault&, lpFileName$)
+If valid& <> 0 Then
+Use8x30DirectAutoFocusInterface = True
+Else
+Use8x30DirectAutoFocusInterface = False
+End If
+If Use8x30DirectAutoFocusInterface And JeolEOSInterfaceType& <> 3 Then
+msg$ = "Use8x30DirectAutoFocusInterface keyword value is not valid in " & ProbeWinINIFile$ & " (only applies to JEOL 8230/8530 and iSP100/iHP200F)."
+MsgBox msg$, vbOKOnly + vbExclamation, "InitINIHardware3"
+Use8x30DirectAutoFocusInterface = nDefault&
+End If
+If Left$(lpReturnString$, tValid&) = vbNullString Then valid& = WritePrivateProfileString(lpAppName$, lpKeyName$, Format$(nDefault&), lpFileName$)
+
+lpAppName$ = "Hardware"
+lpKeyName$ = "Use8x30DirectOpticalLightInterface"
+nDefault& = False
+tValid& = GetPrivateProfileString(lpAppName$, lpKeyName$, vbNullString, lpReturnString$, nSize&, lpFileName$)
+valid& = GetPrivateProfileInt(lpAppName$, lpKeyName$, nDefault&, lpFileName$)
+If valid& <> 0 Then
+Use8x30DirectOpticalLightInterface = True
+Else
+Use8x30DirectOpticalLightInterface = False
+End If
+If Use8x30DirectOpticalLightInterface And JeolEOSInterfaceType& <> 3 Then
+msg$ = "Use8x30DirectOpticalLightInterface keyword value is not valid in " & ProbeWinINIFile$ & " (only applies to JEOL 8230/8530 and iSP100/iHP200F)."
+MsgBox msg$, vbOKOnly + vbExclamation, "InitINIHardware3"
+Use8x30DirectOpticalLightInterface = nDefault&
+End If
+If Left$(lpReturnString$, tValid&) = vbNullString Then valid& = WritePrivateProfileString(lpAppName$, lpKeyName$, Format$(nDefault&), lpFileName$)
+
+' For JEOL iSP100/iHP200F instrument stage control (not using EIKS for stage control)
+lpAppName$ = "Hardware"
+lpKeyName$ = "UseMECStageColumnInterface"
+nDefault& = False       ' waiting for MEC stage commands to be implemented by Scott Kemp!!!!
+tValid& = GetPrivateProfileString(lpAppName$, lpKeyName$, vbNullString, lpReturnString$, nSize&, lpFileName$)
+valid& = GetPrivateProfileInt(lpAppName$, lpKeyName$, nDefault&, lpFileName$)
+If valid& <> 0 Then
+UseMECStageColumnInterfaceFlag = True
+Else
+UseMECStageColumnInterfaceFlag = False
+End If
+If UseMECStageColumnInterfaceFlag And JeolEOSInterfaceType& <> 3 Then
+msg$ = "UseMECStageColumnInterface keyword value is not valid in " & ProbeWinINIFile$ & " (only applies to JEOL iSP100/iHP200F)."
+MsgBox msg$, vbOKOnly + vbExclamation, "InitINIHardware3"
+UseMECStageColumnInterfaceFlag = nDefault&
+End If
+If UseMECStageColumnInterfaceFlag And Use8x30DirectStageInterface Then
+msg$ = "Cannot have both UseMECStageColumnInterfaceFlag (8230/8530 only) and Use8x30DirectStageInterface (iSP100/iHP200F only) keyword values set true in " & ProbeWinINIFile$ & "."
+MsgBox msg$, vbOKOnly + vbExclamation, "InitINIHardware3"
+JEOLMECEDSMilliSecDelayStart& = nDefault&
 End If
 If Left$(lpReturnString$, tValid&) = vbNullString Then valid& = WritePrivateProfileString(lpAppName$, lpKeyName$, Format$(nDefault&), lpFileName$)
 

@@ -3157,3 +3157,7 @@ Global JEOLMECEDSMilliSecDelayStart As Long
 Global Stage_IPAddress As String
 Global Stage_ServicePort As Long
 
+Global Use8x30DirectAutoFocusInterface As Boolean
+Global Use8x30DirectOpticalLightInterface As Boolean
+
+Global UseMECStageColumnInterfaceFlag As Boolean        ' disabled for now...

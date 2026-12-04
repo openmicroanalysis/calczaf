@@ -2,6 +2,17 @@ PROBE for EPMA XP/Vista/Win7/Win8/Win10/Win11 Xtreme Edition Version Software Ch
 
 User names (in parentheses) indicate grateful attribution for the preceding bug report or suggestion. Users "rule"!
 
+11/24/26	Update PFE reference manual. More work on JEOL stage code for MEC interface.
+
+11/23/26	Modify Donovan et al. interference paper citation and blank element output in Report output (Buse).
+
+11/22/26	Modify JEOL EDS and MEC code to separate module level handles.
+v. 14.4.5
+
+11/21/26	Add code for direct calls for 8x30 optical light modes. Add MEC stage/column init code back in.
+
+11/17/26	Modify stage auto focus code for 8230/8530/iSP100/iHP200F
+
 11/10/26	Fix coating correction bug when in Debug and Verbose mode (Withers glass by diff MDB).
 v. 14.4.4
 
