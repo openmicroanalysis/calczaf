@@ -37,6 +37,7 @@ tmsg$ = tmsg$ & Format$(Edglo$(iedg%), a80$) & " "
 Next iedg%
 tmsg$ = tmsg$ & vbCrLf
 
+' Loop on all elements
 For ielm% = 1 To MAXELM%
 
 ' Read x-ray edge file
@@ -448,12 +449,25 @@ Dim x2d As Single, k As Single
 Dim esym As String, xsym As String
 Dim tmsg As String
 
+Dim motor As Integer, imot As Integer
+Dim maxrange As Single
+
 Dim engrow As TypeEnergy
 
 Dim xnames(1 To MAXCRYSTYPE%) As String, txnames(1 To MAXCRYSTYPE%) As String
 Dim x2ds(1 To MAXCRYSTYPE%) As Single, tx2ds(1 To MAXCRYSTYPE%) As Single
 Dim xks(1 To MAXCRYSTYPE%) As Single
 Dim astring(1 To MAXCRYSTYPE%) As String
+
+' Determine spectrometer with largest range
+motor% = 0
+maxrange! = 0#
+For imot% = 1 To NumberOfTunableSpecs%
+If (MotHiLimits!(imot%) - MotLoLimits!(imot%)) > maxrange! Then
+motor% = imot%
+End If
+If (MotHiLimits!(imot%) - MotLoLimits!(imot%)) > maxrange! Then maxrange! = (MotHiLimits!(imot%) - MotLoLimits!(imot%))
+Next imot%
 
 ' Determine the crystals in this probe setup
 n% = 0
@@ -544,8 +558,8 @@ lam! = ANGEV! / engrow.energy!(iray%)
 temp! = XrayCalculatePositions!(Int(0), Int(1), Int(1), x2ds(i%), xks(i%), lam!)
 If ierror Then Exit Function
 
-' If inbounds, load string
-If MiscMotorInBounds(Int(1), temp!) Then
+' If inbounds (for spectrometer with largest range), load string
+If MiscMotorInBounds(motor%, temp!) Then
 astring$(i%) = MiscAutoFormat$(temp!) & " "
 End If
 End If
