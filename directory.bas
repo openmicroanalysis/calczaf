@@ -1,5 +1,5 @@
 Attribute VB_Name = "CodeDIRECTORY"
-' (c) Copyright 1995-2026 by John J. Donovan
+' (c) Copyright 1995-2027 by John J. Donovan
 Option Explicit
   
 Public Const MAX_PATH As Long = 260
@@ -50,10 +50,10 @@ nFileCount As Long     ' total file count matching filespec. Set in FindXXX only
 nFileSize As Double    ' total file size matching filespec. Set in FindXXX only
 End Type
 
-Public Declare Function FindClose Lib "kernel32" (ByVal hFindFile As Long) As Long
-Public Declare Function FindFirstFile Lib "kernel32" Alias "FindFirstFileA" (ByVal lpFileName As String, lpFindFileData As WIN32_FIND_DATA) As Long
-Public Declare Function FindNextFile Lib "kernel32" Alias "FindNextFileA" (ByVal hFindFile As Long, lpFindFileData As WIN32_FIND_DATA) As Long
-Public Declare Function GetLogicalDriveStrings Lib "kernel32" Alias "GetLogicalDriveStringsA" (ByVal nBufferLength As Long, ByVal lpBuffer As String) As Long
+Public Declare Function FindClose Lib "Kernel32" (ByVal hFindFile As Long) As Long
+Public Declare Function FindFirstFile Lib "Kernel32" Alias "FindFirstFileA" (ByVal lpFileName As String, lpFindFileData As WIN32_FIND_DATA) As Long
+Public Declare Function FindNextFile Lib "Kernel32" Alias "FindNextFileA" (ByVal hFindFile As Long, lpFindFileData As WIN32_FIND_DATA) As Long
+Public Declare Function GetLogicalDriveStrings Lib "Kernel32" Alias "GetLogicalDriveStringsA" (ByVal nBufferLength As Long, ByVal lpBuffer As String) As Long
 
 Public Sub DirectorySearch(textension As String, tpath As String, tRecurse As Integer, nCount As Long, sAllFiles() As String)
 ' Directory search

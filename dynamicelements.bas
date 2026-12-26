@@ -1,5 +1,5 @@
 Attribute VB_Name = "CodeDynamicElements"
-' (c) Copyright 1995-2026 by John J. Donovan
+' (c) Copyright 1995-2027 by John J. Donovan
 Option Explicit
 
 Sub DynamicElementsLoad(sample() As TypeSample)
@@ -23,40 +23,40 @@ If ierror Then Exit Sub
 
 ' Load dynamic element flags
 If DynamicSpecifiedElementByDifferenceFlag% = True Then
-FormDynamicElements.CheckDifference.Value = vbChecked
+FormDynamicElements.CheckDifference.value = vbChecked
 Else
-FormDynamicElements.CheckDifference.Value = vbUnchecked
+FormDynamicElements.CheckDifference.value = vbUnchecked
 End If
 
 If DynamicSpecifiedElementByDifferenceFormulaFlag% = True Then
-FormDynamicElements.CheckDifferenceFormula.Value = vbChecked
+FormDynamicElements.CheckDifferenceFormula.value = vbChecked
 Else
-FormDynamicElements.CheckDifferenceFormula.Value = vbUnchecked
+FormDynamicElements.CheckDifferenceFormula.value = vbUnchecked
 End If
 
 If DynamicSpecifiedElementByStoichiometryToOxygenFlag% = True Then
-FormDynamicElements.CheckStoichiometry.Value = vbChecked
+FormDynamicElements.CheckStoichiometry.value = vbChecked
 Else
-FormDynamicElements.CheckStoichiometry.Value = vbUnchecked
+FormDynamicElements.CheckStoichiometry.value = vbUnchecked
 End If
 
 If DynamicSpecifiedElementByStoichiometryToAnotherFlag% = True Then
-FormDynamicElements.CheckRelative.Value = vbChecked
+FormDynamicElements.CheckRelative.value = vbChecked
 Else
-FormDynamicElements.CheckRelative.Value = vbUnchecked
+FormDynamicElements.CheckRelative.value = vbUnchecked
 End If
 
 If DynamicSpecifiedElementExcessOxygenByDroopFlag% = True Then
-FormDynamicElements.CheckExcessOxygenByDroop.Value = vbChecked
+FormDynamicElements.CheckExcessOxygenByDroop.value = vbChecked
 Else
-FormDynamicElements.CheckExcessOxygenByDroop.Value = vbUnchecked
+FormDynamicElements.CheckExcessOxygenByDroop.value = vbUnchecked
 End If
 If ProbeDataFileVersionNumber! < 12.7 Then FormDynamicElements.CheckExcessOxygenByDroop.Enabled = False
 
 If DynamicOxygenByStoichiometryFlag = True Then
-FormDynamicElements.CheckOxygenByStoichiometry.Value = vbChecked
+FormDynamicElements.CheckOxygenByStoichiometry.value = vbChecked
 Else
-FormDynamicElements.CheckOxygenByStoichiometry.Value = vbUnchecked
+FormDynamicElements.CheckOxygenByStoichiometry.value = vbUnchecked
 End If
 
 ' Load element combos with analyzed elements
@@ -169,7 +169,7 @@ Dim nonzero As Boolean
 Dim j As Integer
 
 ' Save difference selections
-If FormDynamicElements.CheckDifference.Value = vbChecked Then
+If FormDynamicElements.CheckDifference.value = vbChecked Then
 DynamicSpecifiedElementByDifferenceFlag% = True
 Else
 DynamicSpecifiedElementByDifferenceFlag% = False
@@ -191,10 +191,10 @@ DynamicSpecifiedElementByDifferenceValue!(j%) = Val(FormDynamicElements.TextDiff
 DynamicSpecifiedElementByDifferenceOperator1% = FormDynamicElements.ComboDifferenceOperator1.ListIndex
 DynamicSpecifiedElementByDifferenceOperator2% = FormDynamicElements.ComboDifferenceOperator2.ListIndex
 Next j%
-If DynamicSpecifiedElementByDifferenceFlag% = True Then FormZAFOPT.CheckDifference.Value = vbChecked        ' to force parameter check in FormZAFOPT
+If DynamicSpecifiedElementByDifferenceFlag% = True Then FormZAFOPT.CheckDifference.value = vbChecked        ' to force parameter check in FormZAFOPT
 
 ' Save difference by formula selections
-If FormDynamicElements.CheckDifferenceFormula.Value = vbChecked Then
+If FormDynamicElements.CheckDifferenceFormula.value = vbChecked Then
 DynamicSpecifiedElementByDifferenceFormulaFlag% = True
 Else
 DynamicSpecifiedElementByDifferenceFormulaFlag% = False
@@ -216,10 +216,10 @@ DynamicSpecifiedElementByDifferenceFormulaValue!(j%) = Val(FormDynamicElements.T
 DynamicSpecifiedElementByDifferenceFormulaOperator1% = FormDynamicElements.ComboDifferenceFormulaOperator1.ListIndex
 DynamicSpecifiedElementByDifferenceFormulaOperator2% = FormDynamicElements.ComboDifferenceFormulaOperator2.ListIndex
 Next j%
-If DynamicSpecifiedElementByDifferenceFormulaFlag% = True Then FormZAFOPT.CheckDifferenceFormula.Value = vbChecked        ' to force parameter check in FormZAFOPT
+If DynamicSpecifiedElementByDifferenceFormulaFlag% = True Then FormZAFOPT.CheckDifferenceFormula.value = vbChecked        ' to force parameter check in FormZAFOPT
 
 ' Save stoichiometry to oxygen selections
-If FormDynamicElements.CheckStoichiometry.Value = vbChecked Then
+If FormDynamicElements.CheckStoichiometry.value = vbChecked Then
 DynamicSpecifiedElementByStoichiometryToOxygenFlag% = True
 Else
 DynamicSpecifiedElementByStoichiometryToOxygenFlag% = False
@@ -241,10 +241,10 @@ DynamicSpecifiedElementByStoichiometryToOxygenValue!(j%) = Val(FormDynamicElemen
 DynamicSpecifiedElementByStoichiometryToOxygenOperator1% = FormDynamicElements.ComboStoichiometryOperator1.ListIndex
 DynamicSpecifiedElementByStoichiometryToOxygenOperator2% = FormDynamicElements.ComboStoichiometryOperator2.ListIndex
 Next j%
-If DynamicSpecifiedElementByStoichiometryToOxygenFlag% = True Then FormZAFOPT.CheckStoichiometry.Value = vbChecked        ' to force parameter check in FormZAFOPT
+If DynamicSpecifiedElementByStoichiometryToOxygenFlag% = True Then FormZAFOPT.CheckStoichiometry.value = vbChecked        ' to force parameter check in FormZAFOPT
 
 ' Save stoichiometry to another element selections
-If FormDynamicElements.CheckRelative.Value = vbChecked Then
+If FormDynamicElements.CheckRelative.value = vbChecked Then
 DynamicSpecifiedElementByStoichiometryToAnotherFlag% = True
 Else
 DynamicSpecifiedElementByStoichiometryToAnotherFlag% = False
@@ -266,10 +266,10 @@ DynamicSpecifiedElementByStoichiometryToAnotherValue!(j%) = Val(FormDynamicEleme
 DynamicSpecifiedElementByStoichiometryToAnotherOperator1% = FormDynamicElements.ComboRelativeOperator1.ListIndex
 DynamicSpecifiedElementByStoichiometryToAnotherOperator2% = FormDynamicElements.ComboRelativeOperator2.ListIndex
 Next j%
-If DynamicSpecifiedElementByStoichiometryToAnotherFlag% = True Then FormZAFOPT.CheckRelative.Value = vbChecked        ' to force parameter check in FormZAFOPT
+If DynamicSpecifiedElementByStoichiometryToAnotherFlag% = True Then FormZAFOPT.CheckRelative.value = vbChecked        ' to force parameter check in FormZAFOPT
 
 ' Save excess oxygen by Droop selections
-If FormDynamicElements.CheckExcessOxygenByDroop.Value = vbChecked Then
+If FormDynamicElements.CheckExcessOxygenByDroop.value = vbChecked Then
 DynamicSpecifiedElementExcessOxygenByDroopFlag% = True
 Else
 DynamicSpecifiedElementExcessOxygenByDroopFlag% = False
@@ -291,10 +291,10 @@ DynamicSpecifiedElementExcessOxygenByDroopValue!(j%) = Val(FormDynamicElements.T
 DynamicSpecifiedElementExcessOxygenByDroopOperator1% = FormDynamicElements.ComboExcessOxygenByDroopOperator1.ListIndex
 DynamicSpecifiedElementExcessOxygenByDroopOperator2% = FormDynamicElements.ComboExcessOxygenByDroopOperator2.ListIndex
 Next j%
-If DynamicSpecifiedElementExcessOxygenByDroopFlag% = True Then FormZAFOPT.CheckFerrousFerricCalculation.Value = vbChecked        ' to force parameter check in FormZAFOPT
+If DynamicSpecifiedElementExcessOxygenByDroopFlag% = True Then FormZAFOPT.CheckFerrousFerricCalculation.value = vbChecked        ' to force parameter check in FormZAFOPT
 
 ' Save oxygen by stoichiometry selections (new 01/02/2025, see quartz-pyrite maps from Poirier)
-If FormDynamicElements.CheckOxygenByStoichiometry.Value = vbChecked Then
+If FormDynamicElements.CheckOxygenByStoichiometry.value = vbChecked Then
 DynamicOxygenByStoichiometryFlag% = True
 Else
 DynamicOxygenByStoichiometryFlag% = False
@@ -317,9 +317,9 @@ DynamicOxygenByStoichiometryOperator1% = FormDynamicElements.ComboOxygenByStoich
 DynamicOxygenByStoichiometryOperator2% = FormDynamicElements.ComboOxygenByStoichiometryOperator2.ListIndex
 Next j%
 If DynamicOxygenByStoichiometryFlag% = True Then         ' if true set oxide calculation (sample(1).OxideOrElemental% = 1)
-FormZAFOPT.OptionOxide.Value = True                      ' to force parameter check in FormZAFOPT
+FormZAFOPT.OptionOxide.value = True                      ' to force parameter check in FormZAFOPT
 Else
-FormZAFOPT.OptionElemental.Value = False                 ' to force parameter check in FormZAFOPT
+FormZAFOPT.OptionElemental.value = False                 ' to force parameter check in FormZAFOPT
 End If
 
 Exit Sub

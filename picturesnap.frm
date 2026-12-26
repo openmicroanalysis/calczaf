@@ -197,7 +197,7 @@ Attribute VB_GlobalNameSpace = False
 Attribute VB_Creatable = False
 Attribute VB_PredeclaredId = True
 Attribute VB_Exposed = False
-' (c) Copyright 1995-2026 by John J. Donovan
+' (c) Copyright 1995-2027 by John J. Donovan
 Option Explicit
 
 Dim BitMapButton As Integer
@@ -242,12 +242,12 @@ If Not DebugMode Then On Error Resume Next
 
 ' Move the Container PicBox to fill the screen but leave room for the scrollbars
 If Me.ScaleWidth = 0 Or Me.ScaleHeight = 0 Then Exit Sub
-FormPICTURESNAP.Picture1.Move 0, 0, Me.ScaleWidth - FormPICTURESNAP.VScroll1.Width, Me.ScaleHeight - FormPICTURESNAP.HScroll1.Height
+FormPICTURESNAP.Picture1.Move 0, 0, Me.ScaleWidth - FormPICTURESNAP.VScroll1.width, Me.ScaleHeight - FormPICTURESNAP.HScroll1.height
 
 ' Move the scrollbar to the far right and make it as high as the screen
-FormPICTURESNAP.VScroll1.Move Me.ScaleWidth - FormPICTURESNAP.VScroll1.Width, 0, FormPICTURESNAP.VScroll1.Width, Me.ScaleHeight
+FormPICTURESNAP.VScroll1.Move Me.ScaleWidth - FormPICTURESNAP.VScroll1.width, 0, FormPICTURESNAP.VScroll1.width, Me.ScaleHeight
 ' Move the scrollbar to the far bottom and make it as wide as the screen (minus the vertical scrollbar)
-FormPICTURESNAP.HScroll1.Move 0, Me.ScaleHeight - FormPICTURESNAP.HScroll1.Height, Me.ScaleWidth - FormPICTURESNAP.VScroll1.Width, FormPICTURESNAP.HScroll1.Height
+FormPICTURESNAP.HScroll1.Move 0, Me.ScaleHeight - FormPICTURESNAP.HScroll1.height, Me.ScaleWidth - FormPICTURESNAP.VScroll1.width, FormPICTURESNAP.HScroll1.height
 
 ' Set the borderstyle for pic2 to no border
 FormPICTURESNAP.Picture2.BorderStyle = 0
@@ -541,7 +541,7 @@ End Sub
 Private Sub VScroll1_Scroll()
 If Not DebugMode Then On Error Resume Next
 Dim MyTop As Double
-MyTop = (Picture2.Height - Picture1.Height) * VScroll1.value / NumberOfScrollIntervals%
+MyTop = (Picture2.height - Picture1.height) * VScroll1.value / NumberOfScrollIntervals%
 If MyTop <> 0 Then Picture2.Top = -MyTop        ' to avoid reading zero VScroll1.value upon exiting KeyDown event
 End Sub
 
@@ -554,6 +554,6 @@ End Sub
 Private Sub HScroll1_Scroll()
 If Not DebugMode Then On Error Resume Next
 Dim MyLeft As Double
-MyLeft = (Picture2.Width - Picture1.Width) * HScroll1.value / NumberOfScrollIntervals%
+MyLeft = (Picture2.width - Picture1.width) * HScroll1.value / NumberOfScrollIntervals%
 If MyLeft <> 0 Then Picture2.Left = -MyLeft        ' to avoid reading zero HScroll1.value upon exiting KeyDown event
 End Sub

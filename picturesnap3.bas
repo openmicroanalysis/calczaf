@@ -1,5 +1,5 @@
 Attribute VB_Name = "CodePictureSnapCalibration"
-' (c) Copyright 1995-2026 by John J. Donovan
+' (c) Copyright 1995-2027 by John J. Donovan
 Option Explicit
 ' Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal
 ' in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
@@ -602,7 +602,7 @@ If PictureSnapFilename$ = vbNullString Then Exit Sub
 If Not PictureSnapCalibrated Then Exit Sub
 
 ' Calculate a radius
-tWidth! = tForm.Width
+tWidth! = tForm.width
 If tWidth! = 0# Then Exit Sub
 radius! = tWidth! / 100#
 
@@ -618,19 +618,19 @@ tForm.Picture2.FontName = LogWindowFontName$
 tForm.Picture2.FontSize = 13                                ' set font size    (necessary for Windows)
 tForm.Picture2.FontBold = False
 
-tForm.Picture2.CurrentX = cpoint1x!
-tForm.Picture2.CurrentY = cpoint1y!
-tForm.Picture2.CurrentX = tForm.Picture2.CurrentX + 150     ' set X
-tForm.Picture2.CurrentY = tForm.Picture2.CurrentY + 150     ' set Y
+tForm.Picture2.currentX = cpoint1x!
+tForm.Picture2.currentY = cpoint1y!
+tForm.Picture2.currentX = tForm.Picture2.currentX + 150     ' set X
+tForm.Picture2.currentY = tForm.Picture2.currentY + 150     ' set Y
 tForm.Picture2.Print "1"                                    ' print text string to form
 
 tForm.Picture2.DrawWidth = 2
 tForm.Picture2.Circle (cpoint2x!, cpoint2y!), radius!, tcolor&
 
-tForm.Picture2.CurrentX = cpoint2x!
-tForm.Picture2.CurrentY = cpoint2y!
-tForm.Picture2.CurrentX = tForm.Picture2.CurrentX + 150     ' set X
-tForm.Picture2.CurrentY = tForm.Picture2.CurrentY + 150     ' set Y
+tForm.Picture2.currentX = cpoint2x!
+tForm.Picture2.currentY = cpoint2y!
+tForm.Picture2.currentX = tForm.Picture2.currentX + 150     ' set X
+tForm.Picture2.currentY = tForm.Picture2.currentY + 150     ' set Y
 tForm.Picture2.Print "2"                                    ' print text string to form
 
 ' Display third point if indicated
@@ -638,10 +638,10 @@ If PictureSnapMode% = 1 Then
 tForm.Picture2.DrawWidth = 2
 tForm.Picture2.Circle (cpoint3x!, cpoint3y!), radius!, tcolor&
 
-tForm.Picture2.CurrentX = cpoint3x!
-tForm.Picture2.CurrentY = cpoint3y!
-tForm.Picture2.CurrentX = tForm.Picture2.CurrentX + 150     ' set X
-tForm.Picture2.CurrentY = tForm.Picture2.CurrentY + 150     ' set Y
+tForm.Picture2.currentX = cpoint3x!
+tForm.Picture2.currentY = cpoint3y!
+tForm.Picture2.currentX = tForm.Picture2.currentX + 150     ' set X
+tForm.Picture2.currentY = tForm.Picture2.currentY + 150     ' set Y
 tForm.Picture2.Print "3"                                    ' print text string to form
 End If
 
@@ -662,10 +662,10 @@ tForm3.FontName = LogWindowFontName$
 tForm3.FontSize = 13                                        ' set font size    (necessary for Windows)
 tForm3.FontBold = False
 
-tForm3.CurrentX = tForm3.ScaleWidth * fractionx!
-tForm3.CurrentY = tForm3.ScaleHeight * fractiony!
-tForm3.CurrentX = tForm3.CurrentX + 150                     ' set X
-tForm3.CurrentY = tForm3.CurrentY + 150                     ' set Y
+tForm3.currentX = tForm3.ScaleWidth * fractionx!
+tForm3.currentY = tForm3.ScaleHeight * fractiony!
+tForm3.currentX = tForm3.currentX + 150                     ' set X
+tForm3.currentY = tForm3.currentY + 150                     ' set Y
 tForm3.Print "1"                                            ' print text string to form
 
 ' Draw second calibration point for full view window (need to scale to full view form)
@@ -673,10 +673,10 @@ Call PictureSnapConvert(Int(2), formx!, formy!, formz!, apoint2x!, apoint2y!, ap
 tForm3.DrawWidth = 2
 tForm3.Circle (tForm3.ScaleWidth * fractionx!, tForm3.ScaleHeight * fractiony!), radius!, tcolor&
 
-tForm3.CurrentX = tForm3.ScaleWidth * fractionx!
-tForm3.CurrentY = tForm3.ScaleHeight * fractiony!
-tForm3.CurrentX = tForm3.CurrentX + 150                     ' set X
-tForm3.CurrentY = tForm3.CurrentY + 150                     ' set Y
+tForm3.currentX = tForm3.ScaleWidth * fractionx!
+tForm3.currentY = tForm3.ScaleHeight * fractiony!
+tForm3.currentX = tForm3.currentX + 150                     ' set X
+tForm3.currentY = tForm3.currentY + 150                     ' set Y
 tForm3.Print "2"                                            ' print text string to form
 
 ' Display third point if indicated
@@ -685,10 +685,10 @@ Call PictureSnapConvert(Int(2), formx!, formy!, formz!, apoint3x!, apoint3y!, ap
 tForm3.DrawWidth = 2
 tForm3.Circle (tForm3.ScaleWidth * fractionx!, tForm3.ScaleHeight * fractiony!), radius!, tcolor&
 
-tForm3.CurrentX = tForm3.ScaleWidth * fractionx!
-tForm3.CurrentY = tForm3.ScaleHeight * fractiony!
-tForm3.CurrentX = tForm3.CurrentX + 150                     ' set X
-tForm3.CurrentY = tForm3.CurrentY + 150                     ' set Y
+tForm3.currentX = tForm3.ScaleWidth * fractionx!
+tForm3.currentY = tForm3.ScaleHeight * fractiony!
+tForm3.currentX = tForm3.currentX + 150                     ' set X
+tForm3.currentY = tForm3.currentY + 150                     ' set Y
 tForm3.Print "3"                                            ' print text string to form
 End If
 End If
@@ -913,12 +913,12 @@ On Error GoTo PictureSnapUnStretchError
 
 ' Convert X and Y (image width and height are always zero based)
 If mode% = 0 Then
-tX! = tX! * FormPICTURESNAP.Picture2.Width / tImage.Width
-tY! = tY! * FormPICTURESNAP.Picture2.Height / tImage.Height
+tX! = tX! * FormPICTURESNAP.Picture2.width / tImage.width
+tY! = tY! * FormPICTURESNAP.Picture2.height / tImage.height
 
 Else
-tX! = tX! / (FormPICTURESNAP.Picture2.Width / tImage.Width)
-tY! = tY! / (FormPICTURESNAP.Picture2.Height / tImage.Height)
+tX! = tX! / (FormPICTURESNAP.Picture2.width / tImage.width)
+tY! = tY! / (FormPICTURESNAP.Picture2.height / tImage.height)
 End If
 
 Exit Sub
@@ -1002,7 +1002,7 @@ Dim fractionx As Single, fractiony As Single
 Call PictureSnapConvert(Int(1), 0#, formy!, formz!, xmin!, stagey!, stagez!, fractionx!, fractiony!)
 If ierror Then Exit Sub
 
-Call PictureSnapConvert(Int(1), FormPICTURESNAP.Picture2.Width, formy!, formz!, xmax!, stagey!, stagez!, fractionx!, fractiony!)
+Call PictureSnapConvert(Int(1), FormPICTURESNAP.Picture2.width, formy!, formz!, xmax!, stagey!, stagez!, fractionx!, fractiony!)
 If ierror Then Exit Sub
 
 hfw! = Abs(xmax! - xmin!) * MotUnitsToAngstromMicrons!(XMotor%)
@@ -1156,7 +1156,7 @@ If formx1! > 0 And formy1! > 0 And formx2! > 0 And formy1! > 0 Then
 If formx1! < tForm.Picture2.ScaleWidth And formy1! < tForm.Picture2.ScaleHeight And formx2! < tForm.Picture2.ScaleWidth And formy1! < tForm.Picture2.ScaleHeight Then
 
 ' Calculate a radius
-If tForm.Width <> 0 Then
+If tForm.width <> 0 Then
 tcolor& = RGB(255, 0, 255)
 
 ' Draw image extents on FormPICTURESNAP
@@ -1169,10 +1169,10 @@ tForm.Picture2.FontName = LogWindowFontName$
 tForm.Picture2.FontSize = 13                                ' set font size    (necessary for Windows)
 tForm.Picture2.FontBold = False
 
-tForm.Picture2.CurrentX = formx2!
-tForm.Picture2.CurrentY = formy2!
-tForm.Picture2.CurrentX = tForm.Picture2.CurrentX + 150     ' set X
-tForm.Picture2.CurrentY = tForm.Picture2.CurrentY + 150     ' set Y
+tForm.Picture2.currentX = formx2!
+tForm.Picture2.currentY = formy2!
+tForm.Picture2.currentX = tForm.Picture2.currentX + 150     ' set X
+tForm.Picture2.currentY = tForm.Picture2.currentY + 150     ' set Y
 tForm.Picture2.Print Format$(n%)                            ' print text string to form
 
 End If
@@ -1190,10 +1190,10 @@ tForm3.FontName = LogWindowFontName$
 tForm3.FontSize = 13                                ' set font size    (necessary for Windows)
 tForm3.FontBold = False
 
-tForm3.CurrentX = tForm3.ScaleWidth * fractionx2!
-tForm3.CurrentY = tForm3.ScaleHeight * fractiony2!
-tForm3.CurrentX = tForm3.CurrentX + 150             ' set X
-tForm3.CurrentY = tForm3.CurrentY + 150             ' set Y
+tForm3.currentX = tForm3.ScaleWidth * fractionx2!
+tForm3.currentY = tForm3.ScaleHeight * fractiony2!
+tForm3.currentX = tForm3.currentX + 150             ' set X
+tForm3.currentY = tForm3.currentY + 150             ' set Y
 tForm3.Print Format$(n%)                            ' print text string to form
 End If
 End If
@@ -1229,7 +1229,7 @@ PictureSnapMode% = Index%
 
 ' Resize calibration form
 If Index% = 0 Then
-FormPICTURESNAP2.Height = 8445
+FormPICTURESNAP2.height = 8445
 FormPICTURESNAP2.LabelZStage1.Visible = False
 FormPICTURESNAP2.LabelZStage2.Visible = False
 FormPICTURESNAP2.LabelZStage3.Visible = False
@@ -1239,7 +1239,7 @@ FormPICTURESNAP2.TextZStage3.Visible = False
 End If
 
 If Index% = 1 Then
-FormPICTURESNAP2.Height = 12495
+FormPICTURESNAP2.height = 12495
 FormPICTURESNAP2.LabelZStage1.Visible = True
 FormPICTURESNAP2.LabelZStage2.Visible = True
 FormPICTURESNAP2.LabelZStage3.Visible = True

@@ -1,5 +1,5 @@
 Attribute VB_Name = "CodeBMP3"
-' (c) Copyright 1995-2026 by John J. Donovan
+' (c) Copyright 1995-2027 by John J. Donovan
 Option Explicit
 ' Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal
 ' in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
@@ -39,22 +39,22 @@ Dim tarray() As Byte
 Dim narray() As Long
 Dim aarray() As Single
 
-Function BMPBytesPerLine(Width As Long, BitsPerPixel As Integer) As Long
+Function BMPBytesPerLine(width As Long, BitsPerPixel As Integer) As Long
 
 ierror = False
 On Error GoTo BMPBytesPerLineError
 
 Select Case BitsPerPixel%
 Case 1
-BMPBytesPerLine& = (Width& + 7) \ 8 ' 8 pixels per byte
+BMPBytesPerLine& = (width& + 7) \ 8 ' 8 pixels per byte
 Case 2
-BMPBytesPerLine& = (Width& + 3) \ 4 ' 4 pixels per byte
+BMPBytesPerLine& = (width& + 3) \ 4 ' 4 pixels per byte
 Case 4
-BMPBytesPerLine& = (Width& + 1) \ 2 ' 2 pixels per byte
+BMPBytesPerLine& = (width& + 1) \ 2 ' 2 pixels per byte
 Case 8
-BMPBytesPerLine& = Width&           ' 1 pixel per byte
+BMPBytesPerLine& = width&           ' 1 pixel per byte
 Case 24
-BMPBytesPerLine& = Width& * 3       ' 3 bytes per pixel
+BMPBytesPerLine& = width& * 3       ' 3 bytes per pixel
 End Select
 
 Exit Function

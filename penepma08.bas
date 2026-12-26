@@ -1,5 +1,5 @@
 Attribute VB_Name = "CodePENEPMA08"
-' (c) Copyright 1995-2026 by John J. Donovan
+' (c) Copyright 1995-2027 by John J. Donovan
 Option Explicit
 
 ' Changed to 3 materials 03/21/2019 to allow three materials to be read without errors, but not saved (controls for third material are not visible)
@@ -4253,7 +4253,7 @@ Dim sAllFiles() As String
 Dim ip As Integer
 Dim esym As String, xsym As String
 
-Dim sfilename As String, ufilename As String
+Dim sFileName As String, ufilename As String
 Dim sIntensity As Single, uIntensity As Single
 Dim sIntensity_var As Single, uIntensity_var As Single
 Dim pKratio As Single, pKratio_var As Single
@@ -4304,7 +4304,7 @@ If Dir$(Trim$(tfilename$)) = vbNullString Then GoTo Penepma08BatchExtractKratios
 End If
 
 ' Extract from standard net intensity file
-sfilename$ = tfilename$
+sFileName$ = tfilename$
 BinaryElement1% = ExtractElement%
 Call Penepma08BatchBinaryExtract2(Int(1), tfilename$)
 If ierror Then Exit Sub
@@ -4385,7 +4385,7 @@ End If
 
 ' Output data string
 astring$ = VbDquote$ & MiscGetLastFolderOnly$(ufilename$) & VbDquote$ & vbTab
-astring$ = astring$ & VbDquote$ & MiscGetLastFolderOnly$(sfilename$) & VbDquote$ & vbTab
+astring$ = astring$ & VbDquote$ & MiscGetLastFolderOnly$(sFileName$) & VbDquote$ & vbTab
 astring$ = astring$ & Format$(dist_or_rad!) & vbTab
 astring$ = astring$ & Format$(sIntensity!, e82$) & vbTab
 astring$ = astring$ & Format$(sIntensity_var!, e82$) & vbTab

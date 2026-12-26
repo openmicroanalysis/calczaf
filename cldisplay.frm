@@ -83,7 +83,7 @@ Attribute VB_GlobalNameSpace = False
 Attribute VB_Creatable = False
 Attribute VB_PredeclaredId = True
 Attribute VB_Exposed = False
-' (c) Copyright 1995-2026 by John J. Donovan
+' (c) Copyright 1995-2027 by John J. Donovan
 Option Explicit
 
 Private Sub CommandClose_Click()
@@ -96,7 +96,7 @@ If Not DebugMode Then On Error Resume Next
 FormCLDISPLAY.Pesgo1.AllowExporting = True
 FormCLDISPLAY.Pesgo1.ExportImageLargeFont = False        ' = True for large font
 FormCLDISPLAY.Pesgo1.ExportImageDpi = 600
-Call FormCLDISPLAY.Pesgo1.PEcopybitmaptoclipboard(FormCLDISPLAY.Pesgo1.Width / 10, FormCLDISPLAY.Pesgo1.Height / 10)
+Call FormCLDISPLAY.Pesgo1.PEcopybitmaptoclipboard(FormCLDISPLAY.Pesgo1.width / 10, FormCLDISPLAY.Pesgo1.height / 10)
 End Sub
 
 Private Sub CommandZoom_Click()
@@ -123,12 +123,12 @@ FormCLDISPLAY.CommandZoom.Top = FormCLDISPLAY.ScaleHeight - TopOfButtons!
 FormCLDISPLAY.CommandCopyToClipboard.Top = FormCLDISPLAY.ScaleHeight - TopOfButtons!
 
 FormCLDISPLAY.CommandClose.Top = FormCLDISPLAY.ScaleHeight - TopOfButtons!
-FormCLDISPLAY.CommandClose.Left = FormCLDISPLAY.ScaleWidth - (FormCLDISPLAY.CommandClose.Width + 200)
+FormCLDISPLAY.CommandClose.Left = FormCLDISPLAY.ScaleWidth - (FormCLDISPLAY.CommandClose.width + 200)
 
 ' Make CL display full size of window (PE)
-FormCLDISPLAY.Pesgo1.Width = FormCLDISPLAY.ScaleWidth - FormCLDISPLAY.Pesgo1.Left * 2#
+FormCLDISPLAY.Pesgo1.width = FormCLDISPLAY.ScaleWidth - FormCLDISPLAY.Pesgo1.Left * 2#
 temp! = FormCLDISPLAY.ScaleHeight - (TopOfButtons! + WINDOWBORDERWIDTH%)
-If temp! > 0# Then FormCLDISPLAY.Pesgo1.Height = temp!
+If temp! > 0# Then FormCLDISPLAY.Pesgo1.height = temp!
 End Sub
 
 Private Sub Form_Unload(Cancel As Integer)

@@ -1,5 +1,5 @@
 Attribute VB_Name = "CodeMonitors"
-' (c) Copyright 1995-2026 by John J. Donovan
+' (c) Copyright 1995-2027 by John J. Donovan
 Option Explicit
 ' Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal
 ' in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
@@ -58,7 +58,7 @@ On Error GoTo MonitorsEnumMonitorsError
     EnumDisplayMonitors 0, ByVal 0&, AddressOf MonitorsEnumProc, n&
     
     With f
-        .Move .Left, .Top, (rcVS.Right - rcVS.Left) * 2 + .Width - .ScaleWidth, (rcVS.Bottom - rcVS.Top) * 2 + .Height - .ScaleHeight
+        .Move .Left, .Top, (rcVS.Right - rcVS.Left) * 2 + .width - .ScaleWidth, (rcVS.Bottom - rcVS.Top) * 2 + .height - .ScaleHeight
     End With
     
     f.Scale (rcVS.Left, rcVS.Top)-(rcVS.Right, rcVS.Bottom)

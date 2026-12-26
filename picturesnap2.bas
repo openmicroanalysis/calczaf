@@ -1,5 +1,5 @@
 Attribute VB_Name = "CodePictureSnapOpenClose"
-' (c) Copyright 1995-2026 by John J. Donovan
+' (c) Copyright 1995-2027 by John J. Donovan
 Option Explicit
 ' Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal
 ' in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
@@ -625,8 +625,8 @@ Screen.MousePointer = vbDefault
 ' Get stage extents (use Picture2 control in Twips for stage coordinate calculations)
 ixmin! = 0
 iymin! = 0
-ixmax! = FormPICTURESNAP.Picture2.scaleX(FormPICTURESNAP.Picture2.Picture.Width, vbHimetric, vbTwips)
-iymax! = FormPICTURESNAP.Picture2.scaleY(FormPICTURESNAP.Picture2.Picture.Height, vbHimetric, vbTwips)
+ixmax! = FormPICTURESNAP.Picture2.scaleX(FormPICTURESNAP.Picture2.Picture.width, vbHimetric, vbTwips)
+iymax! = FormPICTURESNAP.Picture2.scaleY(FormPICTURESNAP.Picture2.Picture.height, vbHimetric, vbTwips)
 
 ' Convert to stage coordinates
 Call PictureSnapConvert(Int(1), ixmin!, iymin!, izmin!, xmin!, ymin!, zmin!, fractionx!, fractiony!)
@@ -806,8 +806,8 @@ If Not PictureSnapCalibrated Then Exit Sub
 
 ' Determine image extents
 If FormPICTURESNAP.Picture2.Picture.Type <> 1 Then Exit Sub     ' not bitmap
-ixmax! = FormPICTURESNAP.Picture2.scaleX(FormPICTURESNAP.Picture2.Picture.Width, vbHimetric, vbTwips)
-iymax! = FormPICTURESNAP.Picture2.scaleY(FormPICTURESNAP.Picture2.Picture.Height, vbHimetric, vbTwips)
+ixmax! = FormPICTURESNAP.Picture2.scaleX(FormPICTURESNAP.Picture2.Picture.width, vbHimetric, vbTwips)
+iymax! = FormPICTURESNAP.Picture2.scaleY(FormPICTURESNAP.Picture2.Picture.height, vbHimetric, vbTwips)
 
 ' Convert to stage coordinates (z coordinates are not used)
 'Call PictureSnapConvert(Int(1), ixmin!, iymin!, CSng(0#), xmin!, ymin!, zmin!, fractionx!, fractiony!)
@@ -1099,7 +1099,7 @@ If FormPICTURESNAP3.WindowState = 0 Then
 
 ' Only resize if image size has been loaded (from PictureSnapFileOpen)
 If PictureSnapImageHeight! <> 0# And PictureSnapImageWidth! <> 0# Then
-FormPICTURESNAP3.Height = FormPICTURESNAP3.Width * PictureSnapImageHeight! / PictureSnapImageWidth! + (FormPICTURESNAP3.Height - FormPICTURESNAP3.ScaleHeight)
+FormPICTURESNAP3.height = FormPICTURESNAP3.width * PictureSnapImageHeight! / PictureSnapImageWidth! + (FormPICTURESNAP3.height - FormPICTURESNAP3.ScaleHeight)
 End If
 End If
 

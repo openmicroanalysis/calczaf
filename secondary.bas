@@ -1,5 +1,5 @@
 Attribute VB_Name = "CodeSECONDARY"
-' (c) Copyright 1995-2026 by John J. Donovan
+' (c) Copyright 1995-2027 by John J. Donovan
 Option Explicit
 
 ' Horizontal field width for non-graphical methods (in microns)
@@ -517,7 +517,7 @@ Dim tRealTimeMode As Boolean
 Static OriginalImageHeight As Single
 
 ' Load initial image height (square image control)
-If OriginalImageHeight! = 0# Then OriginalImageHeight! = FormSECONDARY.Image1.Height
+If OriginalImageHeight! = 0# Then OriginalImageHeight! = FormSECONDARY.Image1.height
 
 ' Check for filename
 If Trim$(tfilename$) = vbNullString Then GoTo SecondaryLoadImageNoFile
@@ -531,8 +531,8 @@ Screen.MousePointer = vbDefault
 
 ' Rescale form to image aspect
 If FormSECONDARY.Image1.Picture.Type > 0 Then   ' bitmap
-If FormSECONDARY.Image1.Picture.Width <> 0# Then
-FormSECONDARY.Image1.Height = OriginalImageHeight! * FormSECONDARY.Image1.Picture.Height / FormSECONDARY.Image1.Picture.Width
+If FormSECONDARY.Image1.Picture.width <> 0# Then
+FormSECONDARY.Image1.height = OriginalImageHeight! * FormSECONDARY.Image1.Picture.height / FormSECONDARY.Image1.Picture.width
 End If
 End If
 
@@ -807,7 +807,7 @@ Call IOWriteLog(vbCrLf & "SecondaryDrawBoundary: Stage units: " & msg$)
 End If
 
 If DebugMode And VerboseMode Then
-msg$ = "Left,Top= " & Format$(tForm.Image1.Left) & "," & Format$(tForm.Image1.Top) & ", Width,Height= " & Format$(tForm.Image1.Width) & "," & Format$(tForm.Image1.Height)
+msg$ = "Left,Top= " & Format$(tForm.Image1.Left) & "," & Format$(tForm.Image1.Top) & ", Width,Height= " & Format$(tForm.Image1.width) & "," & Format$(tForm.Image1.height)
 Call IOWriteLog("SecondaryDrawBoundary: Image1 (FormUnits): " & msg$)
 End If
 
@@ -928,8 +928,8 @@ SecondarySample(1).SecondaryFluorescenceBoundaryCoordinateX2! = Val(FormSECONDAR
 SecondarySample(1).SecondaryFluorescenceBoundaryCoordinateY2! = Val(FormSECONDARY.TextYStageCoordinate.Text) - (Cos(radians!) * (ImageHFW! / 2# * 0.8) / MotUnitsToAngstromMicrons!(YMotor%))
 
 ' Now load (fake) image coordinates (using 2 point mode)
-cpoint1!(1) = FormSECONDARY.Image1.Width
-cpoint1!(2) = FormSECONDARY.Image1.Height
+cpoint1!(1) = FormSECONDARY.Image1.width
+cpoint1!(2) = FormSECONDARY.Image1.height
 cpoint2!(1) = 0
 cpoint2!(2) = 0
 
@@ -969,8 +969,8 @@ SecondarySample(1).SecondaryFluorescenceBoundaryCoordinateX2! = Val(FormSECONDAR
 SecondarySample(1).SecondaryFluorescenceBoundaryCoordinateY2! = Val(FormSECONDARY.TextY2StageCoordinate.Text)
 
 ' Now load (fake) image coordinates (using 2 point mode)
-cpoint1!(1) = FormSECONDARY.Image1.Width
-cpoint1!(2) = FormSECONDARY.Image1.Height
+cpoint1!(1) = FormSECONDARY.Image1.width
+cpoint1!(2) = FormSECONDARY.Image1.height
 cpoint2!(1) = 0
 cpoint2!(2) = 0
 
@@ -1095,8 +1095,8 @@ scx! = tForm.Image1.Left + scx!
 scy! = tForm.Image1.Top + scy!
 
 ' Calculate a radius
-If tForm.Image1.Width = 0# Then Exit Sub
-radius! = tForm.Image1.Width / 150#
+If tForm.Image1.width = 0# Then Exit Sub
+radius! = tForm.Image1.width / 150#
 
 ' Display two calibration points
 tForm.DrawWidth = 2
@@ -1105,7 +1105,7 @@ tForm.Circle (scx!, scy!), radius!, tcolor&
 
 ' Draw also on FormSECONDARY.Picture1 for clipboard
 If tForm.Picture2.ScaleWidth = 0# Then Exit Sub
-radius! = tForm.Picture2.Width / 150#
+radius! = tForm.Picture2.width / 150#
 tForm.Picture2.DrawWidth = 2
 scx! = tForm.Picture2.ScaleWidth * fractionx!
 scy! = tForm.Picture2.ScaleHeight * fractiony!

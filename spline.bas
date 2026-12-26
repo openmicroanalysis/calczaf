@@ -1,5 +1,5 @@
 Attribute VB_Name = "CodeSpline"
-' (c) Copyright 1995-2026 by John J. Donovan
+' (c) Copyright 1995-2027 by John J. Donovan
 Option Explicit
 
 Sub SplineFit(X() As Single, Y() As Single, n As Long, yp1 As Double, ypn As Double, y2() As Double)

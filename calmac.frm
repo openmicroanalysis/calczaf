@@ -1,7 +1,7 @@
 VERSION 5.00
-Object = "{F9043C88-F6F2-101A-A3C9-08002B2F49FB}#1.2#0"; "comdlg32.ocx"
+Object = "{F9043C88-F6F2-101A-A3C9-08002B2F49FB}#1.2#0"; "ComDlg32.OCX"
 Object = "{3B7C8863-D78F-101B-B9B5-04021C009402}#1.2#0"; "richtx32.ocx"
-Object = "{5E9E78A0-531B-11CF-91F6-C2863C385E30}#1.0#0"; "msflxgrd.ocx"
+Object = "{5E9E78A0-531B-11CF-91F6-C2863C385E30}#1.0#0"; "MSFlxGrd.ocx"
 Begin VB.Form FormMAIN 
    BorderStyle     =   1  'Fixed Single
    Caption         =   "Calmac (Calculate Mass Absorption Coefficients Using ABSORB.BAS)"
@@ -34,7 +34,6 @@ Begin VB.Form FormMAIN
       _ExtentX        =   12938
       _ExtentY        =   3413
       _Version        =   393217
-      Enabled         =   -1  'True
       ScrollBars      =   2
       Appearance      =   0
       TextRTF         =   $"CALMAC.frx":6E7FA
@@ -208,7 +207,7 @@ Attribute VB_GlobalNameSpace = False
 Attribute VB_Creatable = False
 Attribute VB_PredeclaredId = True
 Attribute VB_Exposed = False
-' (c) Copyright 1995-2026 by John J. Donovan
+' (c) Copyright 1995-2027 by John J. Donovan
 Option Explicit
 
 Private Sub ComboElement_Change()
@@ -299,16 +298,16 @@ Dim i As Integer, temp As Integer
 
 ' Make text box (Log Window) full size of window
 FormMAIN.TextLog.Left = 0
-FormMAIN.TextLog.Width = FormMAIN.ScaleWidth
+FormMAIN.TextLog.width = FormMAIN.ScaleWidth
 temp% = FormMAIN.ScaleHeight - FormMAIN.TextLog.Top
 If temp% > 0 Then FormMAIN.TextLog.Height = temp%
 
 ' Make grid full size of window
 FormMAIN.MSFlexGrid1.Left = 0
-FormMAIN.MSFlexGrid1.Width = FormMAIN.ScaleWidth
+FormMAIN.MSFlexGrid1.width = FormMAIN.ScaleWidth
 
 For i% = 0 To FormMAIN.MSFlexGrid1.cols - 1
-FormMAIN.MSFlexGrid1.ColWidth(i%) = FormMAIN.MSFlexGrid1.Width / FormMAIN.MSFlexGrid1.cols
+FormMAIN.MSFlexGrid1.ColWidth(i%) = FormMAIN.MSFlexGrid1.width / FormMAIN.MSFlexGrid1.cols
 Next i%
 
 End Sub

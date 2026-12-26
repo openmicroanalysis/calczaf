@@ -1,5 +1,5 @@
 Attribute VB_Name = "CodeZAFOPTION"
-' (c) Copyright 1995-2026 by John J. Donovan
+' (c) Copyright 1995-2027 by John J. Donovan
 Option Explicit
 ' Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal
 ' in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
@@ -39,10 +39,10 @@ End If
 
 ' Load use EDS flag option (only utilized by CalcImage)
 If ZAFOptionSample(1).EDSSpectraUseFlag Then
-FormZAFOPT.CheckUseEDSSpectra.Value = vbChecked
+FormZAFOPT.CheckUseEDSSpectra.value = vbChecked
 FormZAFOPT.CommandSelectQuantMethodOrProject.Enabled = True
 Else
-FormZAFOPT.CheckUseEDSSpectra.Value = vbUnchecked
+FormZAFOPT.CheckUseEDSSpectra.value = vbUnchecked
 FormZAFOPT.CommandSelectQuantMethodOrProject.Enabled = False
 End If
 
@@ -51,22 +51,22 @@ FormZAFOPT.LabelQuantMethodOrProject.Caption = ZAFOptionSample(1).EDSSpectraQuan
 
 ' Load form with calculation options
 If ZAFOptionSample(1).OxideOrElemental% = 1 Then
-FormZAFOPT.OptionOxide.Value = True
+FormZAFOPT.OptionOxide.value = True
 Else
-FormZAFOPT.OptionElemental.Value = True
+FormZAFOPT.OptionElemental.value = True
 End If
 
 ' Save DisplayAsOxideFlag option
 If ZAFOptionSample(1).DisplayAsOxideFlag = True Then
-FormZAFOPT.CheckDisplayAsOxide.Value = vbChecked
+FormZAFOPT.CheckDisplayAsOxide.value = vbChecked
 Else
-FormZAFOPT.CheckDisplayAsOxide.Value = vbUnchecked
+FormZAFOPT.CheckDisplayAsOxide.value = vbUnchecked
 End If
 
 If ZAFOptionSample(1).AtomicPercentFlag = True Then
-FormZAFOPT.CheckAtomicPercents.Value = vbChecked
+FormZAFOPT.CheckAtomicPercents.value = vbChecked
 Else
-FormZAFOPT.CheckAtomicPercents.Value = vbUnchecked
+FormZAFOPT.CheckAtomicPercents.value = vbUnchecked
 End If
 
 ' Clear and load combo boxes
@@ -90,9 +90,9 @@ Next i%
 
 ' Load element by difference
 If ZAFOptionSample(1).DifferenceElementFlag Then
-FormZAFOPT.CheckDifference.Value = vbChecked
+FormZAFOPT.CheckDifference.value = vbChecked
 Else
-FormZAFOPT.CheckDifference.Value = vbUnchecked
+FormZAFOPT.CheckDifference.value = vbUnchecked
 End If
 If ZAFOptionSample(1).DifferenceElement$ <> vbNullString Then
 ip% = IPOS1B(ZAFOptionSample(1).LastElm + 1, ZAFOptionSample(1).LastChan%, ZAFOptionSample(1).DifferenceElement$, ZAFOptionSample(1).Elsyms$())
@@ -104,17 +104,17 @@ End If
 
 ' Load formula by difference defaults
 If ZAFOptionSample(1).DifferenceFormulaFlag Then
-FormZAFOPT.CheckDifferenceFormula.Value = vbChecked
+FormZAFOPT.CheckDifferenceFormula.value = vbChecked
 Else
-FormZAFOPT.CheckDifferenceFormula.Value = vbUnchecked
+FormZAFOPT.CheckDifferenceFormula.value = vbUnchecked
 End If
 FormZAFOPT.TextDifferenceFormula.Text = ZAFOptionSample(1).DifferenceFormula$
 
 ' Load element by stoichiometry to stoichiometric oxygen
 If ZAFOptionSample(1).StoichiometryElementFlag Then
-FormZAFOPT.CheckStoichiometry.Value = vbChecked
+FormZAFOPT.CheckStoichiometry.value = vbChecked
 Else
-FormZAFOPT.CheckStoichiometry.Value = vbUnchecked
+FormZAFOPT.CheckStoichiometry.value = vbUnchecked
 End If
 If ZAFOptionSample(1).StoichiometryElement$ <> vbNullString Then
 ip% = IPOS1B(ZAFOptionSample(1).LastElm + 1, ZAFOptionSample(1).LastChan%, ZAFOptionSample(1).StoichiometryElement$, ZAFOptionSample(1).Elsyms$())
@@ -127,9 +127,9 @@ End If
 
 ' Load element by stoichiometry to another element
 If ZAFOptionSample(1).RelativeElementFlag Then
-FormZAFOPT.CheckRelative.Value = vbChecked
+FormZAFOPT.CheckRelative.value = vbChecked
 Else
-FormZAFOPT.CheckRelative.Value = vbUnchecked
+FormZAFOPT.CheckRelative.value = vbUnchecked
 End If
 If ZAFOptionSample(1).RelativeElement$ <> vbNullString And ZAFOptionSample(1).RelativeToElement$ <> vbNullString Then
 ip% = IPOS1B(ZAFOptionSample(1).LastElm + 1, ZAFOptionSample(1).LastChan%, ZAFOptionSample(1).RelativeElement$, ZAFOptionSample(1).Elsyms$())
@@ -149,18 +149,18 @@ FormZAFOPT.CheckCalculateElectronandXrayRanges = vbUnchecked
 End If
 
 If UseOxygenFromHalogensCorrectionFlag Then
-FormZAFOPT.CheckUseOxygenFromHalogensCorrection.Value = vbChecked
+FormZAFOPT.CheckUseOxygenFromHalogensCorrection.value = vbChecked
 Else
-FormZAFOPT.CheckUseOxygenFromHalogensCorrection.Value = vbUnchecked
+FormZAFOPT.CheckUseOxygenFromHalogensCorrection.value = vbUnchecked
 End If
 
 If UseOxygenFromSulfurCorrectionFlag Then
-FormZAFOPT.CheckUseOxygenFromSulfurCorrection.Value = vbChecked
+FormZAFOPT.CheckUseOxygenFromSulfurCorrection.value = vbChecked
 Else
-FormZAFOPT.CheckUseOxygenFromSulfurCorrection.Value = vbUnchecked
+FormZAFOPT.CheckUseOxygenFromSulfurCorrection.value = vbUnchecked
 End If
 
-If ZAFOptionSample(1).HydrogenStoichiometryFlag Then FormZAFOPT.CheckHydrogenStoichiometry.Value = vbChecked
+If ZAFOptionSample(1).HydrogenStoichiometryFlag Then FormZAFOPT.CheckHydrogenStoichiometry.value = vbChecked
 FormZAFOPT.TextHydrogenStoichiometry.Text = MiscAutoFormatN$(ZAFOptionSample(1).HydrogenStoichiometryRatio!, 2)
 
 If UCase$(app.EXEName) = UCase$("CalcImage") And ProbeDataFileVersionNumber! <= 7.22 Then
@@ -170,21 +170,21 @@ End If
 
 ' Load ferrous/ferric options
 If ZAFOptionSample(1).FerrousFerricCalculationFlag Then
-FormZAFOPT.CheckFerrousFerricCalculation.Value = vbChecked
+FormZAFOPT.CheckFerrousFerricCalculation.value = vbChecked
 Else
-FormZAFOPT.CheckFerrousFerricCalculation.Value = vbUnchecked
+FormZAFOPT.CheckFerrousFerricCalculation.value = vbUnchecked
 FormZAFOPT.TextFerrousFerricTotalCations.Enabled = False
 FormZAFOPT.TextFerrousFerricTotalOxygens.Enabled = False
 End If
 FormZAFOPT.TextFerrousFerricTotalCations.Text = Format$(ZAFOptionSample(1).FerrousFerricTotalCations!)
 FormZAFOPT.TextFerrousFerricTotalOxygens.Text = Format$(ZAFOptionSample(1).FerrousFerricTotalOxygens!)
-FormZAFOPT.OptionFerrousFerricOption(ZAFOptionSample(1).FerrousFerricOption%).Value = True                ' new Droop option for amphiboles (Moy)
+FormZAFOPT.OptionFerrousFerricOption(ZAFOptionSample(1).FerrousFerricOption%).value = True                ' new Droop option for amphiboles (Moy)
 
 ' Load formula calculations
 If ZAFOptionSample(1).FormulaElementFlag% Then
-FormZAFOPT.CheckFormula.Value = vbChecked
+FormZAFOPT.CheckFormula.value = vbChecked
 Else
-FormZAFOPT.CheckFormula.Value = vbUnchecked
+FormZAFOPT.CheckFormula.value = vbUnchecked
 End If
 
 FormZAFOPT.ComboFormula.ListIndex = 0  ' default to sum of cations
@@ -209,9 +209,9 @@ If ZAFOptionSample(1).CoatingThickness! = 0# Then ZAFOptionSample(1).CoatingThic
 ZAFOptionSample(1).CoatingSinThickness! = MathCalculateSinThickness!(DefaultSampleCoatingThickness!, DefaultTakeOff!)
 
 If ZAFOptionSample(1).CoatingFlag% = 1 Then
-FormZAFOPT.CheckCoatingFlag.Value = vbChecked
+FormZAFOPT.CheckCoatingFlag.value = vbChecked
 Else
-FormZAFOPT.CheckCoatingFlag.Value = vbUnchecked
+FormZAFOPT.CheckCoatingFlag.value = vbUnchecked
 End If
 FormZAFOPT.ComboCoatingElement.Text = Symlo$(ZAFOptionSample(1).CoatingElement%)
 FormZAFOPT.TextCoatingDensity.Text = Format$(ZAFOptionSample(1).CoatingDensity!)
@@ -294,7 +294,7 @@ Dim sym As String
 
 ' Save use EDS flag option (only utilized by CalcImage)
 ZAFOptionSample(1).EDSSpectraUseFlag = False
-If FormZAFOPT.CheckUseEDSSpectra.Value = vbChecked Then
+If FormZAFOPT.CheckUseEDSSpectra.value = vbChecked Then
 ZAFOptionSample(1).EDSSpectraUseFlag = True
 End If
 
@@ -318,20 +318,20 @@ AllAFactorUpdateNeeded = True
 End If
 
 ' Check for proper oxygen flags
-If FormZAFOPT.CheckDisplayAsOxide.Value = vbChecked Then
+If FormZAFOPT.CheckDisplayAsOxide.value = vbChecked Then
 Call ZAFOptionCheckForOxygen
 If ierror Then Exit Sub
 End If
 
 ' Save oxide (stoichiometric oxygen) or elemental mode flag
-If FormZAFOPT.OptionOxide.Value Then
+If FormZAFOPT.OptionOxide.value Then
 ZAFOptionSample(1).OxideOrElemental% = 1
 Else
 ZAFOptionSample(1).OxideOrElemental% = 2
 End If
 
 ' Save DisplayAsOxideFlag options
-If FormZAFOPT.CheckDisplayAsOxide.Value = vbChecked Then
+If FormZAFOPT.CheckDisplayAsOxide.value = vbChecked Then
 ZAFOptionSample(1).DisplayAsOxideFlag = True
 Else
 ZAFOptionSample(1).DisplayAsOxideFlag = False
@@ -344,24 +344,24 @@ If ZAFOptionSample(1).DisableQuantFlag%(ip%) = 0 Then
 msg$ = "You cannot calculate oxygen by stoichiometry because Oxygen is already an Analyzed Element. "
 msg$ = msg$ & "If you want to display the results as oxides, select Display As Oxides. "
 MsgBox msg$
-FormZAFOPT.OptionElemental.Value = True
+FormZAFOPT.OptionElemental.value = True
 End If
 End If
 
-If FormZAFOPT.CheckAtomicPercents.Value = vbChecked Then
+If FormZAFOPT.CheckAtomicPercents.value = vbChecked Then
 ZAFOptionSample(1).AtomicPercentFlag = True
 Else
 ZAFOptionSample(1).AtomicPercentFlag = False
 End If
 
 ' Save other calculation options
-If FormZAFOPT.CheckDifference.Value = vbChecked Then
+If FormZAFOPT.CheckDifference.value = vbChecked Then
 ZAFOptionSample(1).DifferenceElementFlag = True
 Else
 ZAFOptionSample(1).DifferenceElementFlag = False
 End If
 If FormZAFOPT.ComboDifference.ListCount > 0 Then
-If FormZAFOPT.CheckDifference.Value = vbChecked And FormZAFOPT.ComboDifference.ListIndex > -1 Then
+If FormZAFOPT.CheckDifference.value = vbChecked And FormZAFOPT.ComboDifference.ListIndex > -1 Then
 i% = ZAFOptionSample(1).LastElm% + FormZAFOPT.ComboDifference.ListIndex + 1
 If i% > ZAFOptionSample(1).LastElm% And i% <= ZAFOptionSample(1).LastChan% Then
 ZAFOptionSample(1).DifferenceElement$ = ZAFOptionSample(1).Elsyms$(i%)
@@ -370,7 +370,7 @@ End If
 End If
 
 ' Save formula by difference
-If FormZAFOPT.CheckDifferenceFormula.Value = vbChecked Then
+If FormZAFOPT.CheckDifferenceFormula.value = vbChecked Then
 ZAFOptionSample(1).DifferenceFormulaFlag = True
 Else
 ZAFOptionSample(1).DifferenceFormulaFlag = False
@@ -419,13 +419,13 @@ Next chan%
 
 End If
 
-If FormZAFOPT.CheckStoichiometry.Value = vbChecked Then
+If FormZAFOPT.CheckStoichiometry.value = vbChecked Then
 ZAFOptionSample(1).StoichiometryElementFlag = True
 Else
 ZAFOptionSample(1).StoichiometryElementFlag = False
 End If
 If FormZAFOPT.ComboStoichiometry.ListCount > 0 Then
-If FormZAFOPT.CheckStoichiometry.Value = vbChecked And FormZAFOPT.ComboStoichiometry.ListIndex > -1 Then
+If FormZAFOPT.CheckStoichiometry.value = vbChecked And FormZAFOPT.ComboStoichiometry.ListIndex > -1 Then
 If Val(FormZAFOPT.TextStoichiometry.Text) > 0# Then
 i% = ZAFOptionSample(1).LastElm% + FormZAFOPT.ComboStoichiometry.ListIndex + 1
 If i% > ZAFOptionSample(1).LastElm% And i% <= ZAFOptionSample(1).LastChan% Then
@@ -436,13 +436,13 @@ End If
 End If
 End If
 
-If FormZAFOPT.CheckRelative.Value = vbChecked Then
+If FormZAFOPT.CheckRelative.value = vbChecked Then
 ZAFOptionSample(1).RelativeElementFlag = True
 Else
 ZAFOptionSample(1).RelativeElementFlag = False
 End If
 If FormZAFOPT.ComboRelative.ListCount > 0 And FormZAFOPT.ComboRelativeTo.ListCount > 0 Then
-If FormZAFOPT.CheckRelative.Value = vbChecked And FormZAFOPT.ComboRelative.ListIndex > -1 And FormZAFOPT.ComboRelativeTo.ListIndex > -1 Then
+If FormZAFOPT.CheckRelative.value = vbChecked And FormZAFOPT.ComboRelative.ListIndex > -1 And FormZAFOPT.ComboRelativeTo.ListIndex > -1 Then
 If Val(FormZAFOPT.TextRelative.Text) > 0# Then
 i% = ZAFOptionSample(1).LastElm% + FormZAFOPT.ComboRelative.ListIndex + 1
 j% = FormZAFOPT.ComboRelativeTo.ListIndex + 1
@@ -463,20 +463,20 @@ Else
 CalculateElectronandXrayRangesFlag = False
 End If
 
-If FormZAFOPT.CheckUseOxygenFromHalogensCorrection.Value = vbChecked Then
+If FormZAFOPT.CheckUseOxygenFromHalogensCorrection.value = vbChecked Then
 UseOxygenFromHalogensCorrectionFlag = True
 Else
 UseOxygenFromHalogensCorrectionFlag = False
 End If
 
-If FormZAFOPT.CheckUseOxygenFromSulfurCorrection.Value = vbChecked Then
+If FormZAFOPT.CheckUseOxygenFromSulfurCorrection.value = vbChecked Then
 UseOxygenFromSulfurCorrectionFlag = True
 Else
 UseOxygenFromSulfurCorrectionFlag = False
 End If
 
 ' Save hydrogen by excess oxygen stroichiometry
-If FormZAFOPT.CheckHydrogenStoichiometry.Value = vbChecked Then
+If FormZAFOPT.CheckHydrogenStoichiometry.value = vbChecked Then
 ZAFOptionSample(1).HydrogenStoichiometryFlag = True
 Else
 ZAFOptionSample(1).HydrogenStoichiometryFlag = False
@@ -490,7 +490,7 @@ ZAFOptionSample(1).HydrogenStoichiometryRatio! = Val(FormZAFOPT.TextHydrogenStoi
 End If
 
 ' Save ferrous/ferric options
-If FormZAFOPT.CheckFerrousFerricCalculation.Value = vbChecked Then
+If FormZAFOPT.CheckFerrousFerricCalculation.value = vbChecked Then
 If Val(FormZAFOPT.TextFerrousFerricTotalCations.Text) <= 0# Or Val(FormZAFOPT.TextFerrousFerricTotalOxygens.Text) <= 0# Then GoTo ZAFOptionSaveMineralCationsOrOxygensZeroOrNegative
 ZAFOptionSample(1).FerrousFerricCalculationFlag = True
 Else
@@ -499,11 +499,11 @@ End If
 ZAFOptionSample(1).FerrousFerricTotalCations! = Val(FormZAFOPT.TextFerrousFerricTotalCations.Text)
 ZAFOptionSample(1).FerrousFerricTotalOxygens! = Val(FormZAFOPT.TextFerrousFerricTotalOxygens.Text)
 For i% = 0 To 2
-If FormZAFOPT.OptionFerrousFerricOption(i%).Value = True Then ZAFOptionSample(1).FerrousFerricOption% = i%         ' new Droop option for amphiboles (Moy)
+If FormZAFOPT.OptionFerrousFerricOption(i%).value = True Then ZAFOptionSample(1).FerrousFerricOption% = i%         ' new Droop option for amphiboles (Moy)
 Next i%
 
 ' Check for stoichiometric oxygen calculations
-If FormZAFOPT.CheckFerrousFerricCalculation.Value = vbChecked Then
+If FormZAFOPT.CheckFerrousFerricCalculation.value = vbChecked Then
 If ZAFOptionSample(1).OxideOrElemental% = 2 Then GoTo ZAFOptionSaveFerrousFerricRequiresOxygenByStoichiometry
 
 ' Check for zero formula for mineral calculations
@@ -531,7 +531,7 @@ End If
 End If
 End If
 
-If FormZAFOPT.CheckFormula.Value = vbChecked Then
+If FormZAFOPT.CheckFormula.value = vbChecked Then
 ZAFOptionSample(1).FormulaElementFlag% = True
 Else
 ZAFOptionSample(1).FormulaElementFlag% = False
@@ -542,7 +542,7 @@ If ZAFOptionSample(1).FormulaElementFlag% And ZAFOptionSample(1).FormulaRatio! =
 
 ' Warn user if formula option is checked but no atoms is specified
 '  (no element is ok since that indicates sum all cations)
-If FormZAFOPT.CheckFormula.Value = vbChecked And ZAFOptionSample(1).FormulaRatio! = 0# Then
+If FormZAFOPT.CheckFormula.value = vbChecked And ZAFOptionSample(1).FormulaRatio! = 0# Then
 msg$ = "Formula option was selected, but no formula atoms were specified"
 MsgBox msg$, vbOKOnly + vbExclamation, "ZAFOptionSave"
 ierror = True
@@ -550,7 +550,7 @@ Exit Sub
 End If
 
 ' Sample conductive coating
-If FormZAFOPT.CheckCoatingFlag.Value = vbChecked Then
+If FormZAFOPT.CheckCoatingFlag.value = vbChecked Then
 ZAFOptionSample(1).CoatingFlag% = 1
 Else
 ZAFOptionSample(1).CoatingFlag% = 0
@@ -689,7 +689,7 @@ Dim ip As Integer
 
 ' Check for calculated oxygen
 If ZAFOptionSample(1).LastElm% = 0 Or ZAFOptionSample(1).LastChan% = 0 Then Exit Sub
-If FormZAFOPT.OptionOxide.Value = True Then Exit Sub
+If FormZAFOPT.OptionOxide.value = True Then Exit Sub
 
 ' Check for analyzed oxygen
 ip% = IPOS1(ZAFOptionSample(1).LastElm%, Symlo$(ATOMIC_NUM_OXYGEN%), ZAFOptionSample(1).Elsyms$())

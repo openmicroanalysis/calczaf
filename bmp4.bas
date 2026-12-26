@@ -1,5 +1,5 @@
 Attribute VB_Name = "CodeBMP4"
-' (c) Copyright 1995-2026 by John J. Donovan
+' (c) Copyright 1995-2027 by John J. Donovan
 Option Explicit
 ' Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal
 ' in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
@@ -34,8 +34,8 @@ Dim rv As Long
 With pic2
    .Top = 0
    .Left = 0
-   .Width = pic1.Width
-   .Height = pic1.Height
+   .width = pic1.width
+   .height = pic1.height
 End With
 
 rv& = BMPSendMessage(pic1.hWnd, WM_PAINT, pic2.hDC, 0)

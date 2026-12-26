@@ -256,7 +256,6 @@ Begin VB.Form FormMAIN
       _ExtentX        =   18230
       _ExtentY        =   6376
       _Version        =   393217
-      Enabled         =   -1  'True
       ScrollBars      =   2
       TextRTF         =   $"STANDARD.frx":59D8A
    End
@@ -666,7 +665,7 @@ Attribute VB_GlobalNameSpace = False
 Attribute VB_Creatable = False
 Attribute VB_PredeclaredId = True
 Attribute VB_Exposed = False
-' (c) Copyright 1995-2026 by John J. Donovan
+' (c) Copyright 1995-2027 by John J. Donovan
 Option Explicit
 
 Private Sub Form_Activate()
@@ -754,15 +753,15 @@ Dim tempsize As Integer
 
 ' Make text box (Log Window) full size of window
 FormMAIN.TextLog.Left = 0
-If FormMAIN.ScaleWidth > 0 Then FormMAIN.TextLog.Width = FormMAIN.ScaleWidth
+If FormMAIN.ScaleWidth > 0 Then FormMAIN.TextLog.width = FormMAIN.ScaleWidth
 
 tempsize% = FormMAIN.ScaleHeight - FormMAIN.TextLog.Top - FormMAIN.StatusBarAuto.Height
 If tempsize% > 0 Then FormMAIN.TextLog.Height = tempsize%
 
 ' Move label controls
-FormMAIN.Frame1.Width = FormMAIN.ScaleWidth - (FormMAIN.Frame2.Width + FRAMEBORDERWIDTH% * 3)
-FormMAIN.Frame2.Left = FormMAIN.Frame1.Left + FormMAIN.Frame1.Width + FRAMEBORDERWIDTH%
-FormMAIN.ListAvailableStandards.Width = FormMAIN.Frame1.Width - FRAMEBORDERWIDTH% * 2
+FormMAIN.Frame1.width = FormMAIN.ScaleWidth - (FormMAIN.Frame2.width + FRAMEBORDERWIDTH% * 3)
+FormMAIN.Frame2.Left = FormMAIN.Frame1.Left + FormMAIN.Frame1.width + FRAMEBORDERWIDTH%
+FormMAIN.ListAvailableStandards.width = FormMAIN.Frame1.width - FRAMEBORDERWIDTH% * 2
 
 End Sub
 

@@ -2,6 +2,9 @@ PROBE for EPMA XP/Vista/Win7/Win8/Win10/Win11 Xtreme Edition Version Software Ch
 
 User names (in parentheses) indicate grateful attribution for the preceding bug report or suggestion. Users "rule"!
 
+12/25/26	Bump copyright to 2027. Add MEC modules to testJEOL project.
+v. 14.4.6
+
 12/17/26	Modify Import Positions from .POS code change to hourglass cursor and message user in status 
 		control when laoding Increment dialog (Poirier).
 

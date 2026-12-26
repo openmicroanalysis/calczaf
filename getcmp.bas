@@ -1,5 +1,5 @@
 Attribute VB_Name = "CodeGETCMP"
-' (c) Copyright 1995-2026 by John J. Donovan
+' (c) Copyright 1995-2027 by John J. Donovan
 Option Explicit
 
 Dim GetCmpOldSample(1 To 1) As TypeSample
@@ -925,7 +925,7 @@ End If
 
 ' Initialize the Element List Grid Width
 For i% = 0 To FormGETCMP.GridElementList.cols - 1
-FormGETCMP.GridElementList.ColWidth(i%) = (FormGETCMP.GridElementList.Width - SCROLLBARWIDTH%) / FormGETCMP.GridElementList.cols
+FormGETCMP.GridElementList.ColWidth(i%) = (FormGETCMP.GridElementList.width - SCROLLBARWIDTH%) / FormGETCMP.GridElementList.cols
 Next i%
 
 Call GetCmpLoadGrid

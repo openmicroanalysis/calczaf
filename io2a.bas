@@ -1,5 +1,5 @@
 Attribute VB_Name = "CodeIO2"
-' (c) Copyright 1995-2026 by John J. Donovan
+' (c) Copyright 1995-2027 by John J. Donovan
 Option Explicit
 ' Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal
 ' in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
@@ -148,7 +148,7 @@ Dim astring As String
 
 ' Open file and write error
 Open ProbeErrorLogFile$ For Append As #ProbeErrorLogFileNumber%
-astring$ = Now & ", Program: " & app.EXEName & ", Error: " & errstring$ & ", Procedure: " & procstring$
+astring$ = Now & ", Program: " & App.EXEName & ", Error: " & errstring$ & ", Procedure: " & procstring$
 Print #ProbeErrorLogFileNumber%, astring$
 Close #ProbeErrorLogFileNumber%
 

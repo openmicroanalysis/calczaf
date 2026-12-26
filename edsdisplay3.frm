@@ -240,7 +240,7 @@ Attribute VB_GlobalNameSpace = False
 Attribute VB_Creatable = False
 Attribute VB_PredeclaredId = True
 Attribute VB_Exposed = False
-' (c) Copyright 1995-2026 by John J. Donovan
+' (c) Copyright 1995-2027 by John J. Donovan
 Option Explicit
 
 Private Sub ComboSpecificElement_Change()
@@ -265,7 +265,7 @@ If Not DebugMode Then On Error Resume Next
 FormEDSDISPLAY3.Pesgo1.AllowExporting = True
 FormEDSDISPLAY3.Pesgo1.ExportImageLargeFont = False ' = True for large font
 FormEDSDISPLAY3.Pesgo1.ExportImageDpi = 600
-Call FormEDSDISPLAY3.Pesgo1.PEcopybitmaptoclipboard(FormEDSDISPLAY3.Pesgo1.Width / 10, FormEDSDISPLAY3.Pesgo1.Height / 10)
+Call FormEDSDISPLAY3.Pesgo1.PEcopybitmaptoclipboard(FormEDSDISPLAY3.Pesgo1.width / 10, FormEDSDISPLAY3.Pesgo1.height / 10)
 End Sub
 
 Private Sub CommandZoomFull_Click()
@@ -296,9 +296,9 @@ FormEDSDISPLAY3.FrameKLM.Top = FormEDSDISPLAY3.ScaleHeight - TopOfButtons%
 FormEDSDISPLAY3.CommandCopyToClipboard.Top = FormEDSDISPLAY3.ScaleHeight - (TopOfButtons% - 600)
 
 ' Make EDS display full size of window (PE)
-FormEDSDISPLAY3.Pesgo1.Width = FormEDSDISPLAY3.ScaleWidth - FormEDSDISPLAY3.Pesgo1.Left * 2#
+FormEDSDISPLAY3.Pesgo1.width = FormEDSDISPLAY3.ScaleWidth - FormEDSDISPLAY3.Pesgo1.Left * 2#
 temp! = FormEDSDISPLAY3.ScaleHeight - (TopOfButtons% + WINDOWBORDERWIDTH%)
-If temp! > 0# Then FormEDSDISPLAY3.Pesgo1.Height = temp!
+If temp! > 0# Then FormEDSDISPLAY3.Pesgo1.height = temp!
 End Sub
 
 Private Sub Form_Unload(Cancel As Integer)
