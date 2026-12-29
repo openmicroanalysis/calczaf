@@ -1,0 +1,25 @@
+[project]
+name = "calczaf"
+version = "0.1.0"
+authors = [
+    { name = "Hendrix Demers", email = "hendrix.demers@mail.mcgill.ca" }
+]
+requires-python = ">=3.15"
+dependencies = [
+    "requests>=2.34.2",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.1,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "pycalczaf"
+module-root = ""
+
+[tool.isort]
+src_paths = ["app", "hdtools", "tests"]
+import_heading_stdlib = "Standard library modules."
+import_heading_firstparty = "Project modules."
+import_heading_thirdparty = "Third party modules."
+import_heading_localfolder = "Local modules."
