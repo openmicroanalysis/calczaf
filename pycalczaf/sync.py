@@ -16,12 +16,13 @@ import os
 import zipfile
 import argparse
 import shutil
+import stat
 import subprocess
 import re
 import datetime
 import io
 import tempfile
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 
 # Third party modules.
 import requests
@@ -339,6 +340,9 @@ def create_commit_message(changes: dict[datetime.datetime, list[str]]) -> str:
     """
     Create the message of the synchronization commit.
 
+    The first line gives the current date and time. The notes follow, from the oldest
+    to the newest date, or a line explaining that there are none.
+
     :param changes: New change notes by date, empty if only files changed.
     :return: Commit message.
     """
@@ -387,7 +391,15 @@ def get_zip_file(url: str) -> tuple[str, bool]:
     return file.name, False
 
 
-def setup(work_dir):
+def setup(work_dir: str | None) -> tuple[str, bool]:
+    """
+    Prepare the working directory.
+
+    :param work_dir: Working directory, created if it does not exist. If None or
+        empty, a new temporary directory is created.
+    :return: Path of the working directory, and True if it was chosen by the user,
+        False if it is a temporary directory to remove at the end.
+    """
     user_work_dir = True
     if not work_dir:
         work_dir = tempfile.mkdtemp()
@@ -401,9 +413,37 @@ def setup(work_dir):
     return work_dir, user_work_dir
 
 
-def teardown(work_dir, user_work_dir, zip_filepath, user_zip):
+def remove_read_only(function: Callable[[str], object], path: str, error: Exception) -> None:
+    """
+    Make a file writable and retry its removal, as error handler of `shutil.rmtree`.
+
+    Git object files are read-only, which prevents their removal on Windows.
+
+    :param function: Function that failed to remove the file.
+    :param path: Path of the file.
+    :param error: Error raised by the function.
+    :return: None
+    :raises Exception: The original error if it is not about permissions, or the
+        error of the second try.
+    """
+    if not isinstance(error, PermissionError):
+        raise error
+    os.chmod(path, stat.S_IWRITE)
+    function(path)
+
+
+def teardown(work_dir: str, user_work_dir: bool, zip_filepath: str, user_zip: bool) -> None:
+    """
+    Remove the temporary directory and zip file, but never those of the user.
+
+    :param work_dir: Working directory returned by `setup`.
+    :param user_work_dir: True to keep the working directory.
+    :param zip_filepath: Path of the zip file returned by `get_zip_file`.
+    :param user_zip: True to keep the zip file.
+    :return: None
+    """
     if not user_work_dir:
-        shutil.rmtree(work_dir)
+        shutil.rmtree(work_dir, onexc=remove_read_only)
         logger.info('Removed work directory: %s', work_dir)
     if not user_zip:
         os.remove(zip_filepath)

@@ -1,9 +1,12 @@
 """Tests for the CalcZAF synchronization script `pycalczaf/sync.py`."""
 
 # Standard library modules.
+import re
 import subprocess
 import sys
+import tempfile
 import zipfile
+from datetime import datetime
 from pathlib import Path
 
 # Third party modules.
@@ -362,3 +365,74 @@ def test_pull_from_missing_repository(tmp_path: Path) -> None:
 
     with pytest.raises(subprocess.CalledProcessError):
         sync.pull(str(work_dir), str(tmp_path / "missing"))
+
+
+def test_setup_keeps_existing_folder(tmp_path: Path) -> None:
+    (tmp_path / "notes.txt").write_text("keep\n")
+
+    assert sync.setup(str(tmp_path)) == (str(tmp_path), True)
+    assert (tmp_path / "notes.txt").read_text() == "keep\n"
+
+
+def test_setup_creates_missing_folders(tmp_path: Path) -> None:
+    work_dir = tmp_path / "parent" / "work"
+
+    assert sync.setup(str(work_dir)) == (str(work_dir), True)
+    assert work_dir.is_dir()
+
+
+@pytest.mark.parametrize("work_dir", [None, ""])
+def test_setup_creates_temporary_folder(tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+                                        work_dir: str | None) -> None:
+    monkeypatch.setattr(tempfile, "tempdir", str(tmp_path))
+
+    path, user_work_dir = sync.setup(work_dir)
+
+    assert not user_work_dir
+    assert Path(path).parent == tmp_path
+    assert list(Path(path).iterdir()) == []
+
+
+@pytest.mark.parametrize("user_work_dir", [True, False])
+@pytest.mark.parametrize("user_zip", [True, False])
+def test_teardown_removes_only_temporary_files(tmp_path: Path, user_work_dir: bool, user_zip: bool) -> None:
+    work_dir = tmp_path / "work"
+    work_dir.mkdir()
+    (work_dir / "file.txt").write_text("text\n")
+    zip_path = tmp_path / "source.zip"
+    zip_path.write_bytes(b"zip")
+
+    sync.teardown(str(work_dir), user_work_dir, str(zip_path), user_zip)
+
+    assert work_dir.exists() == user_work_dir
+    assert zip_path.exists() == user_zip
+
+
+def test_teardown_removes_temporary_repository(repo: Path, tmp_path: Path) -> None:
+    # Git makes its object files read-only, which prevents their removal on Windows.
+    zip_path = tmp_path / "source.zip"
+    zip_path.write_bytes(b"zip")
+
+    sync.teardown(str(repo), False, str(zip_path), False)
+
+    assert not repo.exists()
+    assert not zip_path.exists()
+
+
+def test_commit_message_sorts_notes_by_date() -> None:
+    message = sync.create_commit_message({
+        datetime(2026, 12, 25): ["Newest"],
+        datetime(2026, 1, 2): ["Oldest", "second line"]})
+
+    title, *body = message.split("\n")
+    assert re.fullmatch(r"Auto-sync on \d{4}/\d\d/\d\d \d\d:\d\d:\d\d", title)
+    assert body == ["", "2026/01/02", "    Oldest", "    second line", "2026/12/25", "    Newest"]
+
+
+def test_commit_message_without_notes() -> None:
+    assert sync.create_commit_message({}).split("\n")[1:] == ["", NO_NOTES_LINE]
+
+
+def test_commit_message_with_empty_note() -> None:
+    # The official file has a date without any note.
+    assert sync.create_commit_message({datetime(2011, 11, 17): []}).split("\n")[1:] == ["", "2011/11/17"]
