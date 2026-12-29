@@ -298,3 +298,67 @@ def test_existing_tag_is_kept(repo: Path, run_sync) -> None:
 
     assert git(repo, "rev-parse", "1.2.3") == git(repo, "rev-parse", "start")
     assert "New change" in git(repo, "log", "-1", "--format=%B")
+
+
+def test_pull_clones_in_empty_folder(repo: Path, tmp_path: Path) -> None:
+    work_dir = tmp_path / "work"
+    work_dir.mkdir()
+
+    sync.pull(str(work_dir), str(repo))
+
+    assert git(work_dir, "rev-parse", "HEAD") == git(repo, "rev-parse", "HEAD")
+    assert (work_dir / "calczaf_source" / "absorb.bas").read_text() == "old\n"
+
+
+def test_pull_clones_in_relative_folder(repo: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    (tmp_path / "work").mkdir()
+    monkeypatch.chdir(tmp_path)
+
+    sync.pull("work", str(repo))
+
+    assert (tmp_path / "work" / ".git").is_dir()
+
+
+def test_pull_updates_existing_repository_from_its_remote(repo: Path, tmp_path: Path) -> None:
+    work_dir = tmp_path / "work"
+    git(tmp_path, "clone", "-q", str(repo), str(work_dir))
+    (repo / "readme.md").write_text("updated\n")
+    git(repo, "commit", "-qam", "Update")
+
+    # The url is only used to clone, so an invalid one has no effect here.
+    sync.pull(str(work_dir), str(tmp_path / "missing"))
+
+    assert git(work_dir, "rev-parse", "HEAD") == git(repo, "rev-parse", "HEAD")
+    assert (work_dir / "readme.md").read_text() == "updated\n"
+
+
+def test_pull_does_not_overwrite_local_changes(repo: Path, tmp_path: Path) -> None:
+    work_dir = tmp_path / "work"
+    git(tmp_path, "clone", "-q", str(repo), str(work_dir))
+    (repo / "readme.md").write_text("updated\n")
+    git(repo, "commit", "-qam", "Update")
+    (work_dir / "readme.md").write_text("work in progress\n")
+
+    with pytest.raises(subprocess.CalledProcessError):
+        sync.pull(str(work_dir), str(repo))
+
+    assert (work_dir / "readme.md").read_text() == "work in progress\n"
+
+
+def test_pull_does_not_clone_in_folder_with_files(repo: Path, tmp_path: Path) -> None:
+    work_dir = tmp_path / "work"
+    work_dir.mkdir()
+    (work_dir / "notes.txt").write_text("keep\n")
+
+    with pytest.raises(subprocess.CalledProcessError):
+        sync.pull(str(work_dir), str(repo))
+
+    assert [path.name for path in work_dir.iterdir()] == ["notes.txt"]
+
+
+def test_pull_from_missing_repository(tmp_path: Path) -> None:
+    work_dir = tmp_path / "work"
+    work_dir.mkdir()
+
+    with pytest.raises(subprocess.CalledProcessError):
+        sync.pull(str(work_dir), str(tmp_path / "missing"))

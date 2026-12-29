@@ -102,12 +102,25 @@ def parse_date(text: str) -> datetime.datetime | None:
         return None
 
 
-def pull(work_dir, repos_url):
+def pull(work_dir: str, repos_url: str) -> None:
+    """
+    Update the repository in the working directory, or clone it if there is none.
+
+    An existing repository is updated from its own remote: `repos_url` is only used
+    to clone. The working directory must exist, and be empty for a clone.
+
+    :param work_dir: Root of the git repository.
+    :param repos_url: Url of the repository to clone.
+    :return: None
+    :raises subprocess.CalledProcessError: If git fails, for example if local changes
+        would be overwritten or if the directory to clone into is not empty.
+    """
     logger.info('Running git pull/clone...')
     if '.git' in os.listdir(work_dir):
         args = ['git', 'pull']
     else:
-        args = ['git', 'clone', repos_url, work_dir]
+        # git runs in work_dir, so a relative work_dir here would be applied twice.
+        args = ['git', 'clone', repos_url, '.']
     subprocess.check_call(args, cwd=work_dir)
     logger.info('Running git pull/clone... DONE')
 
