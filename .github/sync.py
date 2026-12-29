@@ -13,10 +13,6 @@ Steps:
 # Standard library modules.
 import logging
 import os
-import sys
-import urllib.request
-import urllib.parse
-import urllib.error
 import zipfile
 import argparse
 import shutil
@@ -25,7 +21,6 @@ import re
 import datetime
 import io
 import tempfile
-from pathlib import Path
 
 # Third party modules.
 import requests
@@ -38,6 +33,8 @@ logger = logging.getLogger(__name__)
 VERSION_FILENAME = 'VERSION.TXT'
 
 SOURCE_DIRNAME = 'calczaf_source'
+
+DOWNLOAD_TIMEOUT_S = 60
 
 
 def parse_version(fp):
@@ -165,7 +162,7 @@ def compare(filepath: str, work_dir: str) -> tuple[dict[datetime.datetime, list[
     """
     Find the entries of the zip version file missing from the repository version file.
 
-    :param filepath: Path or url of the CalcZAF source zip file.
+    :param filepath: Path of the CalcZAF source zip file.
     :param work_dir: Root of the git repository.
     :return: New change notes by date, and the new tag or None.
     """
@@ -176,10 +173,8 @@ def compare(filepath: str, work_dir: str) -> tuple[dict[datetime.datetime, list[
 
     logger.info('Reading current version... DONE')
 
-    temp_zip_file = download_zip_file(filepath)
-
     logger.info('Reading zip version...')
-    with zipfile.ZipFile(temp_zip_file, 'r') as z:
+    with zipfile.ZipFile(filepath, 'r') as z:
         with io.TextIOWrapper(z.open(VERSION_FILENAME), errors='ignore') as fp:
             new_changes, new_tags = parse_version(fp)
     logger.info('Reading zip version... DONE')
@@ -205,7 +200,7 @@ def compare_remove_files(filepath: str, work_dir: str, no_commit: bool) -> None:
     """
     Remove from the source folder, and commit, the files that are not in the zip file.
 
-    :param filepath: Path or url of the CalcZAF source zip file.
+    :param filepath: Path of the CalcZAF source zip file.
     :param work_dir: Root of the git repository.
     :param no_commit: True to only simulate the removal.
     :return: None
@@ -214,10 +209,8 @@ def compare_remove_files(filepath: str, work_dir: str, no_commit: bool) -> None:
 
     source_dir = os.path.join(work_dir, SOURCE_DIRNAME)
 
-    temp_zip_filename = download_zip_file(filepath)
-
     zipfile_list = set()
-    with zipfile.ZipFile(temp_zip_filename, 'r') as z:
+    with zipfile.ZipFile(filepath, 'r') as z:
         for info in z.infolist():
             # Always use lower case
             filename = info.filename.lower()
@@ -254,30 +247,11 @@ def compare_remove_files(filepath: str, work_dir: str, no_commit: bool) -> None:
             logger.info('Running git commit... DONE')
 
 
-def download_zip_file(filepath):
-    logger.info('Downloading %s...', filepath)
-
-    temp_zip_filename = "CALCZAF_SOURCE-E2.ZIP"
-    temp_zip_filepath = Path(temp_zip_filename)
-
-    if not temp_zip_filepath.is_file():
-        response = requests.get(filepath)
-        logger.info('Downloading url %s...', response.url)
-        logger.info('Downloading OK %s...', response.ok)
-        logger.info('Downloading status code %s...', response.status_code)
-
-        with open(temp_zip_filename, mode="wb") as file:
-            file.write(response.content)
-
-    logger.info('Downloading %s... DONE', filepath)
-    return temp_zip_filename
-
-
 def extract(filepath: str, work_dir: str) -> None:
     """
     Extract the zip file in the source folder, with lower case filenames.
 
-    :param filepath: Path or url of the CalcZAF source zip file.
+    :param filepath: Path of the CalcZAF source zip file.
     :param work_dir: Root of the git repository.
     :return: None
     """
@@ -285,9 +259,7 @@ def extract(filepath: str, work_dir: str) -> None:
 
     source_dir = os.path.join(work_dir, SOURCE_DIRNAME)
 
-    temp_zip_filename = download_zip_file(filepath)
-
-    with zipfile.ZipFile(temp_zip_filename, 'r') as z:
+    with zipfile.ZipFile(filepath, 'r') as z:
         for info in z.infolist():
             # Always use lower case
             filename = info.filename.lower()
@@ -329,27 +301,31 @@ def create_commit_message(changes: dict[datetime.datetime, list[str]]) -> str:
     return '\n'.join(message)
 
 
-def download(url):
-    def reporthook(block_num, block_size, total_size):
-        """
-        From http://stackoverflow.com/questions/13881092/download-progressbar-for-python-3
-        """
-        read_so_far = block_num * block_size
-        if total_size > 0:
-            percent = read_so_far * 1e2 / total_size
-            s = "\r%5.1f%% %*d / %d" % (
-                percent, len(str(total_size)), read_so_far, total_size)
-            sys.stderr.write(s)
-            if read_so_far >= total_size:  # near the end
-                sys.stderr.write("\n")
-        else:  # total size is unknown
-            sys.stderr.write("read %d\n" % (read_so_far,))
+def get_zip_file(url: str) -> tuple[str, bool]:
+    """
+    Get the CalcZAF source zip file, downloaded only once in a temporary file.
 
-    logger.info('Downloading...')
-    filepath, _headers = urllib.request.urlretrieve(url, reporthook=reporthook)
-    logger.info('Downloading... DONE')
+    :param url: Url of the zip file, or path of a local zip file.
+    :return: Path of the zip file, and True if it is a local file of the user.
+    :raises ValueError: If the downloaded content is not a zip file.
+    """
+    if os.path.isfile(url):
+        return url, True
 
-    return filepath
+    logger.info('Downloading %s...', url)
+    response = requests.get(url, timeout=DOWNLOAD_TIMEOUT_S)
+    response.raise_for_status()
+
+    # The website sometimes answers with a small web page and a success status.
+    if not zipfile.is_zipfile(io.BytesIO(response.content)):
+        raise ValueError('The content of %s is not a valid ZIP file: %d bytes, type %s, starting with %r' % (
+            url, len(response.content), response.headers.get('Content-Type'), response.content[:200]))
+
+    with tempfile.NamedTemporaryFile(suffix='.zip', delete=False) as file:
+        file.write(response.content)
+    logger.info('Downloading %s... DONE', url)
+
+    return file.name, False
 
 
 def setup(work_dir):
@@ -389,7 +365,7 @@ def main() -> None:
     parser.add_argument('-w', '--workdir', help='Working directory')
     parser.add_argument('-u', '--url',
                         default='https://probesoftware.com/download/CALCZAF_SOURCE-E2.ZIP',
-                        help='Url to CalcZAF source zip file')
+                        help='Url or local path of the CalcZAF source zip file')
     parser.add_argument('--reposurl', default='git@github.com:openmicroanalysis/calczaf.git')
     parser.add_argument('--no-pull', action='store_true', default=False,
                         help='Do not pull in working directory')
@@ -423,16 +399,7 @@ def main() -> None:
         pull(work_dir, repos_url)
 
     # Download zip
-    url = args.url
-    try:
-        zip_filepath = download(url)
-        user_zip = False
-    except urllib.error.URLError:
-        zip_filepath = url
-        user_zip = True
-    except ValueError:
-        zip_filepath = url
-        user_zip = True
+    zip_filepath, user_zip = get_zip_file(args.url)
 
     # Compare versions
     version_changes, tag = compare(zip_filepath, work_dir)

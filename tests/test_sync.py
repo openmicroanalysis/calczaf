@@ -16,6 +16,8 @@ SYNC_PATH = Path(__file__).parents[1] / ".github" / "sync.py"
 
 ZIP_FILENAME = "CALCZAF_SOURCE-E2.ZIP"
 
+URL = "https://example.com/" + ZIP_FILENAME
+
 OLD_VERSION = "01/02/26\tOld change\n"
 
 NEW_VERSION = "01/03/26\tNew change\n" + OLD_VERSION
@@ -93,7 +95,6 @@ def run_sync(repo: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     """
     download_dir = tmp_path / "download"
     download_dir.mkdir()
-    # The script uses the ZIP found in the current folder instead of downloading.
     monkeypatch.chdir(download_dir)
     zip_path = download_dir / ZIP_FILENAME
 
@@ -209,3 +210,66 @@ def test_no_commit_option(repo: Path, run_sync) -> None:
 
     assert git(repo, "rev-list", "--count", "start..HEAD").strip() == "0"
     assert (repo / "calczaf_source" / "obsolete.bas").exists()
+
+
+class FakeResponse:
+    """Minimal replacement of the response of `requests.get`."""
+
+    def __init__(self, content: bytes, content_type: str) -> None:
+        """Create a successful response.
+
+        :param content: Body of the response.
+        :param content_type: Value of the Content-Type header.
+        """
+        self.content = content
+        self.headers = {"Content-Type": content_type}
+        self.status_code = 200
+        self.ok = True
+        self.url = URL
+
+    def raise_for_status(self) -> None:
+        """Do nothing, because the response is successful."""
+
+
+def serve(monkeypatch: pytest.MonkeyPatch, response: FakeResponse) -> list[str]:
+    """Replace the network access by a fixed response.
+
+    :param monkeypatch: Pytest helper to replace the download function.
+    :param response: Response of every download.
+    :return: List filled with the url of each download.
+    """
+    urls = []
+
+    def get(url: str, **_kwargs) -> FakeResponse:
+        urls.append(url)
+        return response
+
+    monkeypatch.setattr("requests.get", get)
+    # Without network, whichever function is used to download.
+    monkeypatch.setattr("urllib.request.urlopen", lambda *_args, **_kwargs: pytest.fail("Second download"))
+    return urls
+
+
+def test_download_once_and_ignore_leftover_zip(repo: Path, run_sync, tmp_path: Path,
+                                               monkeypatch: pytest.MonkeyPatch) -> None:
+    served = tmp_path / "served.zip"
+    with zipfile.ZipFile(served, "w") as z:
+        for name, content in zip_files(version=NEW_VERSION).items():
+            z.writestr(name, content)
+    urls = serve(monkeypatch, FakeResponse(served.read_bytes(), "application/zip"))
+
+    # run_sync leaves an outdated ZIP in the current folder.
+    run_sync(zip_files(absorb="outdated\n"), "--url", URL)
+
+    assert urls == [URL]
+    assert changed_files(repo, "start..HEAD") == {"calczaf_source/version.txt"}
+
+
+def test_download_not_a_zip(repo: Path, run_sync, monkeypatch: pytest.MonkeyPatch) -> None:
+    serve(monkeypatch, FakeResponse(b"<html>Please wait</html>", "text/html"))
+
+    with pytest.raises(ValueError, match="not a valid ZIP.*text/html.*Please wait"):
+        run_sync(zip_files(version=NEW_VERSION), "--url", URL)
+
+    assert git(repo, "rev-list", "--count", "start..HEAD").strip() == "0"
+    assert git(repo, "status", "--porcelain") == ""
