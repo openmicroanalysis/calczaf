@@ -5,6 +5,7 @@ EPMA Calculation Utility<br/>
 Licensed under the MIT license.
 
 This repository contains a copy of the CalcZAF source code as officially distributed from the Probe Software inc. [website](http://probesoftware.com/download/CALCZAF_SOURCE-E2.ZIP).
+The synchronized source code is in the folder [calczaf_source](calczaf_source); the files at the root belong to this project.
 
 Note that the code cannot be compiled as it requires indistributable libraries under the current license.
 

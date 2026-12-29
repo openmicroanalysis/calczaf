@@ -6,7 +6,7 @@ Steps:
   * Pull repository from GitHub
   * Download ZIP containing CalcZAF source code from Probe Software website
   * Parse version text file and compare for new changes
-  * Extract files from ZIP
+  * Extract files from ZIP in the folder calczaf_source
   * Add modified files, commit and push to GitHub
 """
 
@@ -36,6 +36,8 @@ import requests
 logger = logging.getLogger(__name__)
 
 VERSION_FILENAME = 'VERSION.TXT'
+
+SOURCE_DIRNAME = 'calczaf_source'
 
 
 def parse_version(fp):
@@ -83,28 +85,52 @@ def pull(work_dir, repos_url):
     logger.info('Running git pull/clone... DONE')
 
 
-def has_changes(work_dir):
+def has_changes(work_dir: str) -> bool:
+    """
+    Check if the CalcZAF source folder has uncommitted changes.
+
+    :param work_dir: Root of the git repository.
+    :return: True if a file was added, modified or removed in the source folder.
+    """
     logger.info('Running git status...')
-    args = ['git', 'status', '--porcelain']
+    args = ['git', 'status', '--porcelain', '--', SOURCE_DIRNAME]
     output = subprocess.check_output(args, cwd=work_dir, universal_newlines=True)
     logger.info('Running git status... DONE')
     return bool(output)
 
 
-def commit(work_dir, message, tag, do_commit=True, push=True):
+def commit(work_dir: str, message: str, tag: str | None, do_commit: bool = True, push: bool = True) -> None:
+    """
+    Commit the changes of the CalcZAF source folder, then tag and push them.
+
+    :param work_dir: Root of the git repository.
+    :param message: Commit message.
+    :param tag: Name of the tag to create, None for no tag.
+    :param do_commit: False to only log the git commands.
+    :param push: False to skip the push.
+    :return: None
+    """
     logger.info('Running git add...')
-    args = ['git', 'add', '.']
+    args = ['git', 'add', '--', SOURCE_DIRNAME]
     if not do_commit:
-        args.append('--dry-run')
+        args.insert(2, '--dry-run')
     logger.debug(args)
     if do_commit:
         subprocess.check_call(args, cwd=work_dir)
     logger.info('Running git add... DONE')
 
+    # git status also lists files that differ only by their line endings (autocrlf).
+    # Once added, they are identical to the last commit and git commit would fail.
+    args = ['git', 'diff', '--cached', '--quiet', '--', SOURCE_DIRNAME]
+    if do_commit and subprocess.call(args, cwd=work_dir) == 0:
+        logger.info('Nothing to commit')
+        return
+
     logger.info('Running git commit...')
-    args = ['git', 'commit', '-m', message]
+    # The path keeps project files that are already staged out of the commit.
+    args = ['git', 'commit', '-m', message, '--', SOURCE_DIRNAME]
     if not do_commit:
-        args.append('--dry-run')
+        args.insert(2, '--dry-run')
     logger.debug(args)
     if do_commit:
         subprocess.check_call(args, cwd=work_dir)
@@ -135,9 +161,16 @@ def commit(work_dir, message, tag, do_commit=True, push=True):
     logger.info('Running git push... DONE')
 
 
-def compare(filepath, work_dir):
+def compare(filepath: str, work_dir: str) -> tuple[dict[datetime.datetime, list[str]], str | None]:
+    """
+    Find the entries of the zip version file missing from the repository version file.
+
+    :param filepath: Path or url of the CalcZAF source zip file.
+    :param work_dir: Root of the git repository.
+    :return: New change notes by date, and the new tag or None.
+    """
     logger.info('Reading current version...')
-    work_filepath = os.path.join(work_dir, VERSION_FILENAME.lower())
+    work_filepath = os.path.join(work_dir, SOURCE_DIRNAME, VERSION_FILENAME.lower())
     with open(work_filepath, 'r', errors='ignore') as fp:
         old_changes, old_tags = parse_version(fp)
 
@@ -168,8 +201,18 @@ def compare(filepath, work_dir):
     return new_changes, new_tag
 
 
-def compare_remove_files(filepath, work_dir, no_commit):
+def compare_remove_files(filepath: str, work_dir: str, no_commit: bool) -> None:
+    """
+    Remove from the source folder, and commit, the files that are not in the zip file.
+
+    :param filepath: Path or url of the CalcZAF source zip file.
+    :param work_dir: Root of the git repository.
+    :param no_commit: True to only simulate the removal.
+    :return: None
+    """
     logger.info('Comparing files %s...', filepath)
+
+    source_dir = os.path.join(work_dir, SOURCE_DIRNAME)
 
     temp_zip_filename = download_zip_file(filepath)
 
@@ -180,20 +223,10 @@ def compare_remove_files(filepath, work_dir, no_commit):
             filename = info.filename.lower()
             zipfile_list.add(filename)
             # Create directory if needed
-            dirname = os.path.join(work_dir, os.path.dirname(filename))
+            dirname = os.path.join(source_dir, os.path.dirname(filename))
             os.makedirs(dirname, exist_ok=True)
 
-    work_dir_list = set(os.listdir(work_dir))
-    # Ignore these files
-    # noinspection SpellCheckingInspection
-    ignore_files = [".travis.yml", ".travis", ".github", ".git", ".gitignore", "readme.md", "license", ".idea"]
-    for ignore_file in ignore_files:
-        try:
-            work_dir_list.remove(ignore_file)
-        except KeyError as message:
-            logging.warning(f"File '{ignore_file}' not found. Skipped")
-
-    removed_files = work_dir_list - zipfile_list
+    removed_files = set(os.listdir(source_dir)) - zipfile_list
 
     logger.info('Comparing files %s... DONE', filepath)
 
@@ -204,7 +237,7 @@ def compare_remove_files(filepath, work_dir, no_commit):
             if no_commit:
                 args.append('--dry-run')
             try:
-                subprocess.check_call(args, cwd=work_dir)
+                subprocess.check_call(args, cwd=source_dir)
             except subprocess.CalledProcessError as message:
                 logging.warning(message)
             logger.info('Running git rm %s... DONE', removed_file)
@@ -212,7 +245,8 @@ def compare_remove_files(filepath, work_dir, no_commit):
         if not no_commit:
             message = "Remove files not in the CalcZAF source zip file."
             logger.info('Running git commit...')
-            args = ['git', 'commit', '-m', message]
+            # The path keeps project files that are already staged out of the commit.
+            args = ['git', 'commit', '-m', message, '--', SOURCE_DIRNAME]
             try:
                 subprocess.check_call(args, cwd=work_dir)
             except subprocess.CalledProcessError as message:
@@ -238,8 +272,18 @@ def download_zip_file(filepath):
     logger.info('Downloading %s... DONE', filepath)
     return temp_zip_filename
 
-def extract(filepath, work_dir):
+
+def extract(filepath: str, work_dir: str) -> None:
+    """
+    Extract the zip file in the source folder, with lower case filenames.
+
+    :param filepath: Path or url of the CalcZAF source zip file.
+    :param work_dir: Root of the git repository.
+    :return: None
+    """
     logger.info('Extracting %s...', filepath)
+
+    source_dir = os.path.join(work_dir, SOURCE_DIRNAME)
 
     temp_zip_filename = download_zip_file(filepath)
 
@@ -249,18 +293,24 @@ def extract(filepath, work_dir):
             filename = info.filename.lower()
 
             # Create directory if needed
-            dirname = os.path.join(work_dir, os.path.dirname(filename))
+            dirname = os.path.join(source_dir, os.path.dirname(filename))
             os.makedirs(dirname, exist_ok=True)
 
             # Write filename
-            destination_path = os.path.join(work_dir, filename)
+            destination_path = os.path.join(source_dir, filename)
             with z.open(info, 'r') as fi, open(destination_path, 'wb') as fo:
                 fo.write(fi.read())
 
     logger.info('Extracting %s... DONE', filepath)
 
 
-def create_commit_message(changes):
+def create_commit_message(changes: dict[datetime.datetime, list[str]]) -> str:
+    """
+    Create the message of the synchronization commit.
+
+    :param changes: New change notes by date, empty if only files changed.
+    :return: Commit message.
+    """
     logger.info('Create commit message...')
 
     message = []
@@ -270,6 +320,9 @@ def create_commit_message(changes):
         message.append(dt.strftime('%Y/%m/%d'))
         for line in changes[dt]:
             message.append(' ' * 4 + line)
+
+    if not changes:
+        message.append('Files changed without a new %s entry' % VERSION_FILENAME)
 
     logger.info('Create commit message... DONE')
 
@@ -321,7 +374,12 @@ def teardown(work_dir, user_work_dir, zip_filepath, user_zip):
         os.remove(zip_filepath)
 
 
-def main():
+def main() -> None:
+    """
+    Run the synchronization from the command line arguments.
+
+    :return: None
+    """
     description = 'Sync CalcZAF from Probe Software to openMicroanalysis GitHub'
     parser = argparse.ArgumentParser(description=description)
 
@@ -383,12 +441,13 @@ def main():
     # Compare files
     compare_remove_files(zip_filepath, work_dir, no_commit)
 
+    # Extract zip in source folder
+    extract(zip_filepath, work_dir)
+
+    # Check after the extraction to detect files changed without a new version entry
     has_repos_changes = has_changes(work_dir)
     if has_repos_changes:
         logger.info('has changes found in repository')
-
-    # Extract zip in working directory
-    extract(zip_filepath, work_dir)
 
     # Commit changes, if any
     if version_changes or has_repos_changes:
