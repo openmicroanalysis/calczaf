@@ -263,3 +263,38 @@ def test_download_not_a_zip(repo: Path, run_sync, monkeypatch: pytest.MonkeyPatc
 
     assert git(repo, "rev-list", "--count", "start..HEAD").strip() == "0"
     assert git(repo, "status", "--porcelain") == ""
+
+
+def test_tag_new_version(repo: Path, run_sync) -> None:
+    (repo / "calczaf_source" / "version.txt").write_text("01/02/26\tOld change\nv. 1.2.2\n", newline="\n")
+    git(repo, "commit", "-qam", "Old version")
+
+    run_sync(zip_files(version="01/03/26\tNew change\nv. 1.2.3\n01/02/26\tOld change\nv. 1.2.2\n"))
+
+    assert git(repo, "tag").split() == ["1.2.3", "start"]
+    assert git(repo, "rev-parse", "1.2.3") == git(repo, "rev-parse", "HEAD")
+
+
+def test_tag_only_newest_of_several_versions(repo: Path, run_sync) -> None:
+    run_sync(zip_files(version="01/04/26\tB\nv. 1.2.4\n01/03/26\tA\nv. 1.2.3\n" + OLD_VERSION))
+
+    assert git(repo, "tag").split() == ["1.2.4", "start"]
+
+
+def test_no_tag_when_only_the_date_of_a_version_changed(repo: Path, run_sync) -> None:
+    # The tag already exists on GitHub: pushing it again would fail.
+    (repo / "calczaf_source" / "version.txt").write_text("01/02/26\tChange\nv. 1.2.3\n", newline="\n")
+    git(repo, "commit", "-qam", "Old version")
+
+    run_sync(zip_files(version="01/03/26\tChange\nv. 1.2.3\n"))
+
+    assert git(repo, "tag").split() == ["start"]
+
+
+def test_existing_tag_is_kept(repo: Path, run_sync) -> None:
+    git(repo, "tag", "1.2.3")
+
+    run_sync(zip_files(version="01/03/26\tNew change\nv. 1.2.3\n" + OLD_VERSION))
+
+    assert git(repo, "rev-parse", "1.2.3") == git(repo, "rev-parse", "start")
+    assert "New change" in git(repo, "log", "-1", "--format=%B")

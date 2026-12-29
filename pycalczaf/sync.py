@@ -21,6 +21,7 @@ import re
 import datetime
 import io
 import tempfile
+from collections.abc import Iterable
 
 # Third party modules.
 import requests
@@ -36,40 +37,69 @@ SOURCE_DIRNAME = 'calczaf_source'
 
 DOWNLOAD_TIMEOUT_S = 60
 
+CHANGE_PATTERN = re.compile(r'(?P<date>\d{1,2}/\d{1,2}/(?:\d{4}|\d{1,2}))(?:\s*\t\s*(?P<note>.*))?$')
 
-def parse_version(fp):
+# The tab or the end of the line excludes notes such as "v. 2.46 of the OMNI driver."
+TAG_PATTERN = re.compile(r'v\.\s*(?P<version>\d+(?:\.\d+)+)\.?(?:\s*\t\s*(?P<note>.*))?$')
+
+
+def parse_version(fp: Iterable[str]) -> tuple[dict[datetime.datetime, list[str]], dict[datetime.datetime, str]]:
+    """
+    Parse the change notes of the CalcZAF version file.
+
+    An entry starts with a date (month/day/year) and a tab, followed by the first
+    line of the note. The next lines continue the note, until the next date. A line
+    such as `v. 14.4.6` gives the version of the entry above it, and can be followed
+    by a tab and more text of the note::
+
+        12/17/26<tab>Modify Import Positions to message user in status
+        v. 14.4.6<tab>control when loading Increment dialog.
+        <tab><tab>Update reference manual.
+
+    Blank lines, and the spaces around each line, are ignored. The text before the
+    first date is ignored. An entry with an impossible date is skipped. If a date is
+    repeated, its notes are joined and the first version, the newest, is kept.
+
+    :param fp: Lines of the version file, for example an opened text file.
+    :return: Lines of the change notes by date, and version by date.
+    """
     changes = {}
     tags = {}
 
-    change_pattern = re.compile(r'^\d{1,2}/\d{1,2}/\d{1,2}' + '\t')
-    tag_pattern = re.compile(r'v. \d+')
-
-    lines = []
+    dt = None
     for line in fp:
         line = line.strip()
         if not line:
             continue
 
-        dt = None
-        if change_pattern.match(line):
-            lines = []
-            dt, line = line.split('\t', 1)
-            try:
-                dt = datetime.datetime.strptime(dt, '%m/%d/%y')
-            except ValueError:
-                continue
-            changes[dt] = lines
-            lines.append(line)
-        elif tag_pattern.match(line):
+        if match := CHANGE_PATTERN.match(line):
+            dt = parse_date(match['date'])
             if dt is not None:
-                tag_value = line[2:].split('\t', 1)[0].strip()
-                if tag_value.endswith('.'):
-                    tag_value = tag_value[:-1]
-                tags[dt] = tag_value
-        else:
-            lines.append(line)
+                changes.setdefault(dt, [])
+            line = match['note']
+        elif match := TAG_PATTERN.match(line):
+            if dt is not None:
+                tags.setdefault(dt, match['version'])
+            line = match['note']
+
+        if dt is not None and line:
+            changes[dt].append(line)
 
     return changes, tags
+
+
+def parse_date(text: str) -> datetime.datetime | None:
+    """
+    Parse a date of the CalcZAF version file.
+
+    :param text: Date as month/day/year, with a two-digit or four-digit year.
+    :return: The date, or None if it does not exist.
+    """
+    year_format = '%Y' if len(text.rsplit('/', 1)[1]) == 4 else '%y'
+    try:
+        return datetime.datetime.strptime(text, '%m/%d/' + year_format)
+    except ValueError:
+        return None
 
 
 def pull(work_dir, repos_url):
@@ -94,6 +124,18 @@ def has_changes(work_dir: str) -> bool:
     output = subprocess.check_output(args, cwd=work_dir, universal_newlines=True)
     logger.info('Running git status... DONE')
     return bool(output)
+
+
+def tag_exists(work_dir: str, tag: str) -> bool:
+    """
+    Check if a tag exists in the local repository.
+
+    :param work_dir: Root of the git repository.
+    :param tag: Name of the tag.
+    :return: True if the tag exists.
+    """
+    args = ['git', 'tag', '--list', tag]
+    return bool(subprocess.check_output(args, cwd=work_dir, universal_newlines=True))
 
 
 def commit(work_dir: str, message: str, tag: str | None, do_commit: bool = True, push: bool = True) -> None:
@@ -134,7 +176,9 @@ def commit(work_dir: str, message: str, tag: str | None, do_commit: bool = True,
     logger.info('Running git commit... DONE')
 
     has_tag = False
-    if tag is not None and do_commit:
+    if tag is not None and do_commit and tag_exists(work_dir, tag):
+        logger.warning('Tag %s already exists. Skipped', tag)
+    elif tag is not None and do_commit:
         logger.info('Running git tag...')
         args = ['git', 'tag', tag]
         subprocess.check_call(args, cwd=work_dir)
@@ -182,7 +226,10 @@ def compare(filepath: str, work_dir: str) -> tuple[dict[datetime.datetime, list[
     logger.info('Comparing versions...')
 
     new_changes = dict((dt, val) for dt, val in new_changes.items() if dt not in old_changes)
-    new_tags = dict((dt, val) for dt, val in new_tags.items() if dt not in old_tags)
+    # Compare the versions, not their dates: the author sometimes changes a date, and
+    # the tag of a known version already exists.
+    known_versions = set(old_tags.values())
+    new_tags = dict((dt, val) for dt, val in new_tags.items() if val not in known_versions)
 
     new_tag = new_tags[max(new_tags)] if new_tags else None
     logger.info('Comparing versions... DONE')
@@ -190,8 +237,7 @@ def compare(filepath: str, work_dir: str) -> tuple[dict[datetime.datetime, list[
     for new_change in new_changes:
         logger.debug(new_change)
 
-    for new_tag in new_tags:
-        logger.debug(new_tags)
+    logger.debug(new_tags)
 
     return new_changes, new_tag
 
