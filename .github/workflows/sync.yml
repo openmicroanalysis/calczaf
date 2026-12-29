@@ -30,6 +30,8 @@ jobs:
       - name: Synchronize
         run: python .github/sync.py --verbose --no-pull --no-push --workdir .
       - name: Push
+        # On a pull request, this would push the test merge to master.
+        if: github.event_name != 'pull_request'
         uses: ad-m/github-push-action@master
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
