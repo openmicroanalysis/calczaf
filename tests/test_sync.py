@@ -1,19 +1,18 @@
-"""Tests for the CalcZAF synchronization script `.github/sync.py`."""
+"""Tests for the CalcZAF synchronization script `pycalczaf/sync.py`."""
 
 # Standard library modules.
-import importlib.util
 import subprocess
 import sys
 import zipfile
 from pathlib import Path
-from types import ModuleType
 
 # Third party modules.
 import pytest
 
-# Globals and constants variables.
-SYNC_PATH = Path(__file__).parents[1] / ".github" / "sync.py"
+# Project modules.
+from pycalczaf import sync
 
+# Globals and constants variables.
 ZIP_FILENAME = "CALCZAF_SOURCE-E2.ZIP"
 
 URL = "https://example.com/" + ZIP_FILENAME
@@ -23,17 +22,6 @@ OLD_VERSION = "01/02/26\tOld change\n"
 NEW_VERSION = "01/03/26\tNew change\n" + OLD_VERSION
 
 NO_NOTES_LINE = "Files changed without a new VERSION.TXT entry"
-
-
-def load_sync() -> ModuleType:
-    """Load the script by path, because `.github` is not an importable package.
-
-    :return: The loaded `sync` module.
-    """
-    spec = importlib.util.spec_from_file_location("sync", SYNC_PATH)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
 
 
 def git(repo: Path, *args: str) -> str:
@@ -105,7 +93,9 @@ def run_sync(repo: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
         monkeypatch.setattr(sys, "argv", [
             "sync.py", "--no-pull", "--no-push", "--workdir", str(repo),
             "--url", str(zip_path), *extra_args])
-        load_sync().main()
+        # main adds a handler at each call, tied to the output captured for one test.
+        monkeypatch.setattr(sync.logger, "handlers", [])
+        sync.main()
 
     return run
 
