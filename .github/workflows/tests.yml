@@ -1,0 +1,23 @@
+name: Tests
+
+on: pull_request
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    # Windows too: line endings and read-only files behave differently there.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v10.4.2
+      - name: Run tests
+        run: uv run --locked pytest tests --cov=pycalczaf.sync --cov-branch --cov-report=term-missing
