@@ -23,3 +23,9 @@ import_heading_stdlib = "Standard library modules."
 import_heading_firstparty = "Project modules."
 import_heading_thirdparty = "Third party modules."
 import_heading_localfolder = "Local modules."
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+]

@@ -5,3 +5,5 @@
 *.OUT
 .idea
 CALCZAF_SOURCE-E2.ZIP
+__pycache__/
+.coverage
