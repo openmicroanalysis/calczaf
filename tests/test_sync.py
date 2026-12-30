@@ -2,6 +2,7 @@
 
 # Standard library modules.
 import re
+import runpy
 import subprocess
 import sys
 import tempfile
@@ -436,3 +437,100 @@ def test_commit_message_without_notes() -> None:
 def test_commit_message_with_empty_note() -> None:
     # The official file has a date without any note.
     assert sync.create_commit_message({datetime(2011, 11, 17): []}).split("\n")[1:] == ["", "2011/11/17"]
+
+
+@pytest.fixture
+def remote(repo: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """Create a local bare copy of the repository, to test the push without network.
+
+    :param repo: Repository to copy.
+    :param tmp_path: Temporary folder provided by pytest.
+    :param monkeypatch: Pytest helper to set the author of the commits in the clones.
+    :return: Path of the bare repository.
+    """
+    for role in ("AUTHOR", "COMMITTER"):
+        monkeypatch.setenv(f"GIT_{role}_NAME", "test")
+        monkeypatch.setenv(f"GIT_{role}_EMAIL", "test@example.com")
+    path = tmp_path / "remote.git"
+    git(tmp_path, "clone", "-q", "--bare", str(repo), str(path))
+    return path
+
+
+def run_main(monkeypatch: pytest.MonkeyPatch, zip_path: Path, version: str, *args: str) -> None:
+    """Run the script on a ZIP, without the options that disable pull and push.
+
+    :param monkeypatch: Pytest helper to change the arguments.
+    :param zip_path: Path of the ZIP to create.
+    :param version: Content of the version file in the ZIP.
+    :param args: Other arguments of the script.
+    """
+    with zipfile.ZipFile(zip_path, "w") as z:
+        for name, content in zip_files(version=version).items():
+            z.writestr(name, content)
+    monkeypatch.setattr(sys, "argv", ["sync.py", "--url", str(zip_path), *args])
+    monkeypatch.setattr(sync.logger, "handlers", [])
+    sync.main()
+
+
+def test_pull_commit_tag_and_push(remote: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    # Without --workdir, everything is done in a temporary clone.
+    temp_dir = tmp_path / "temp"
+    temp_dir.mkdir()
+    monkeypatch.setattr(tempfile, "tempdir", str(temp_dir))
+
+    run_main(monkeypatch, tmp_path / "source.zip", "01/03/26\tNew change\nv. 1.2.3\n" + OLD_VERSION,
+             "--reposurl", str(remote))
+
+    assert changed_files(remote, "start..HEAD") == {"calczaf_source/version.txt"}
+    assert git(remote, "rev-parse", "1.2.3") == git(remote, "rev-parse", "HEAD")
+    assert list(temp_dir.iterdir()) == []
+
+
+def test_push_without_new_version(remote: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    work_dir = tmp_path / "work"
+    git(tmp_path, "clone", "-q", str(remote), str(work_dir))
+
+    run_main(monkeypatch, tmp_path / "source.zip", NEW_VERSION, "--workdir", str(work_dir))
+
+    assert changed_files(remote, "start..HEAD") == {"calczaf_source/version.txt"}
+    assert git(remote, "tag").split() == ["start"]
+
+
+def test_no_commit_does_not_push(remote: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    work_dir = tmp_path / "work"
+    git(tmp_path, "clone", "-q", str(remote), str(work_dir))
+    git(work_dir, "commit", "-q", "--allow-empty", "-m", "Not ready to be pushed")
+
+    run_main(monkeypatch, tmp_path / "source.zip", NEW_VERSION, "--workdir", str(work_dir), "--no-commit")
+
+    assert git(remote, "rev-list", "--count", "start..HEAD").strip() == "0"
+
+
+def test_untracked_file_in_source_folder_is_not_deleted(repo: Path, run_sync) -> None:
+    # git rm refuses to remove this file: the sync must continue and keep it.
+    path = repo / "calczaf_source" / "notes.txt"
+    path.write_text("keep\n")
+
+    run_sync(zip_files(version=NEW_VERSION))
+
+    assert path.read_text() == "keep\n"
+    assert "New change" in git(repo, "log", "-1", "--format=%B")
+
+
+def test_remove_read_only_reports_other_errors(tmp_path: Path) -> None:
+    error = FileNotFoundError("missing")
+
+    with pytest.raises(FileNotFoundError) as info:
+        sync.remove_read_only(Path.unlink, str(tmp_path / "missing"), error)
+
+    assert info.value is error
+
+
+def test_run_as_script(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
+    monkeypatch.setattr(sys, "argv", ["sync.py", "--help"])
+
+    with pytest.raises(SystemExit) as info:
+        runpy.run_path(sync.__file__, run_name="__main__")
+
+    assert info.value.code == 0
+    assert "--workdir" in capsys.readouterr().out

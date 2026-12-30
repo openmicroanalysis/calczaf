@@ -159,7 +159,7 @@ def commit(work_dir: str, message: str, tag: str | None, do_commit: bool = True,
     :param work_dir: Root of the git repository.
     :param message: Commit message.
     :param tag: Name of the tag to create, None for no tag.
-    :param do_commit: False to only log the git commands.
+    :param do_commit: False to only log the git commands, without commit, tag or push.
     :param push: False to skip the push.
     :return: None
     """
@@ -199,18 +199,17 @@ def commit(work_dir: str, message: str, tag: str | None, do_commit: bool = True,
         logger.info('Running git tag... DONE')
         has_tag = True
 
+    # Without a new commit, a push would only send unrelated local commits.
+    if not push or not do_commit:
+        logger.info('Push skipped')
+        return
+
     logger.info('Running git push...')
     args = ['git', 'push', '--all']
-    if not push:
-        args.append('--dry-run')
-        return
     subprocess.check_call(args, cwd=work_dir)
 
     if has_tag:
         args = ['git', 'push', '--tags']
-        if not push:
-            args.append('--dry-run')
-            return
         subprocess.check_call(args, cwd=work_dir)
 
     logger.info('Running git push... DONE')
@@ -471,7 +470,7 @@ def main() -> None:
     parser.add_argument('--no-push', action='store_true', default=False,
                         help='Do not push after commit')
     parser.add_argument('--no-commit', action='store_true', default=False,
-                        help='Do not commit change')
+                        help='Do not commit change, nor push')
 
     args = parser.parse_args()
 
